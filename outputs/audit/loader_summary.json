@@ -1,0 +1,249 @@
+[
+  {
+    "dataset_id": "beef",
+    "recordings_observed": 12,
+    "recordings_reference_readme_unverified": 12,
+    "difference_observed_minus_reference": 0,
+    "median_samples": 2220,
+    "channel_count_frequency": {
+      "11": 12
+    },
+    "axis_unit_recording_counts": {
+      "min": 12
+    },
+    "recordings_with_irregular_time_axis": 0,
+    "label_recording_counts": {},
+    "nan_values": 0,
+    "infinite_values": 0,
+    "recordings_with_value_below_minus_1000": 0,
+    "fraction_recordings_with_value_below_minus_1000": 0.0,
+    "values_below_minus_1000": 0,
+    "recordings_with_value_equal_minus_5000": 0,
+    "fraction_recordings_with_value_equal_minus_5000": 0.0,
+    "values_equal_minus_5000": 0
+  },
+  {
+    "dataset_id": "pork",
+    "recordings_observed": 420,
+    "recordings_reference_readme_unverified": 420,
+    "difference_observed_minus_reference": 0,
+    "median_samples": 60,
+    "channel_count_frequency": {
+      "10": 420
+    },
+    "axis_unit_recording_counts": {
+      "s": 420
+    },
+    "recordings_with_irregular_time_axis": 0,
+    "label_recording_counts": {
+      "S000": 60,
+      "S010": 60,
+      "S025": 60,
+      "S050": 60,
+      "S075": 60,
+      "S090": 60,
+      "S100": 60
+    },
+    "nan_values": 0,
+    "infinite_values": 0,
+    "recordings_with_value_below_minus_1000": 0,
+    "fraction_recordings_with_value_below_minus_1000": 0.0,
+    "values_below_minus_1000": 0,
+    "recordings_with_value_equal_minus_5000": 0,
+    "fraction_recordings_with_value_equal_minus_5000": 0.0,
+    "values_equal_minus_5000": 0
+  },
+  {
+    "dataset_id": "explosives",
+    "recordings_observed": 420,
+    "recordings_reference_readme_unverified": 420,
+    "difference_observed_minus_reference": 0,
+    "median_samples": 300,
+    "channel_count_frequency": {
+      "6": 420
+    },
+    "axis_unit_recording_counts": {
+      "s": 420
+    },
+    "recordings_with_irregular_time_axis": 0,
+    "label_recording_counts": {
+      "No_explosives": 177,
+      "Explosives": 243
+    },
+    "nan_values": 0,
+    "infinite_values": 0,
+    "recordings_with_value_below_minus_1000": 0,
+    "fraction_recordings_with_value_below_minus_1000": 0.0,
+    "values_below_minus_1000": 0,
+    "recordings_with_value_equal_minus_5000": 0,
+    "fraction_recordings_with_value_equal_minus_5000": 0.0,
+    "values_equal_minus_5000": 0
+  },
+  {
+    "dataset_id": "polymer",
+    "recordings_observed": 1,
+    "recordings_reference_readme_unverified": 1,
+    "difference_observed_minus_reference": 0,
+    "median_samples": 3800,
+    "channel_count_frequency": {
+      "56": 1
+    },
+    "axis_unit_recording_counts": {
+      "s": 1
+    },
+    "recordings_with_irregular_time_axis": 0,
+    "label_recording_counts": {},
+    "nan_values": 0,
+    "infinite_values": 0,
+    "recordings_with_value_below_minus_1000": 0,
+    "fraction_recordings_with_value_below_minus_1000": 0.0,
+    "values_below_minus_1000": 0,
+    "recordings_with_value_equal_minus_5000": 0,
+    "fraction_recordings_with_value_equal_minus_5000": 0.0,
+    "values_equal_minus_5000": 0
+  },
+  {
+    "dataset_id": "ob",
+    "recordings_observed": 99,
+    "recordings_reference_readme_unverified": 99,
+    "difference_observed_minus_reference": 0,
+    "median_samples": 15,
+    "channel_count_frequency": {
+      "30": 99
+    },
+    "axis_unit_recording_counts": {
+      "V": 99
+    },
+    "recordings_with_irregular_time_axis": 0,
+    "label_recording_counts": {
+      "1": 9,
+      "2": 9,
+      "3": 9,
+      "4": 9,
+      "5": 9,
+      "6": 9,
+      "7": 9,
+      "8": 9,
+      "9": 9,
+      "10": 9,
+      "11": 9
+    },
+    "nan_values": 0,
+    "infinite_values": 0,
+    "recordings_with_value_below_minus_1000": 0,
+    "fraction_recordings_with_value_below_minus_1000": 0.0,
+    "values_below_minus_1000": 0,
+    "recordings_with_value_equal_minus_5000": 0,
+    "fraction_recordings_with_value_equal_minus_5000": 0.0,
+    "values_equal_minus_5000": 0
+  },
+  {
+    "dataset_id": "calibration",
+    "recordings_observed": 419,
+    "recordings_reference_readme_unverified": 418,
+    "difference_observed_minus_reference": 1,
+    "median_samples": 1454,
+    "channel_count_frequency": {
+      "46": 419
+    },
+    "axis_unit_recording_counts": {
+      "s": 419
+    },
+    "recordings_with_irregular_time_axis": 301,
+    "label_recording_counts": {},
+    "nan_values": 0,
+    "infinite_values": 0,
+    "recordings_with_value_below_minus_1000": 378,
+    "fraction_recordings_with_value_below_minus_1000": 0.9021479713603818,
+    "values_below_minus_1000": 107421,
+    "recordings_with_value_equal_minus_5000": 8,
+    "fraction_recordings_with_value_equal_minus_5000": 0.01909307875894988,
+    "values_equal_minus_5000": 92781
+  },
+  {
+    "dataset_id": "nh3h2",
+    "recordings_observed": 35,
+    "recordings_reference_readme_unverified": 35,
+    "difference_observed_minus_reference": 0,
+    "median_samples": 1501,
+    "channel_count_frequency": {
+      "10": 35
+    },
+    "axis_unit_recording_counts": {
+      "sample": 35
+    },
+    "recordings_with_irregular_time_axis": 0,
+    "label_recording_counts": {
+      "1.0": 1,
+      "2.0": 1,
+      "3.0": 1,
+      "4.0": 1,
+      "5.0": 1,
+      "6.0": 1,
+      "7.0": 1,
+      "8.0": 1,
+      "9.0": 1,
+      "10.0": 1,
+      "11.0": 1,
+      "12.0": 1,
+      "13.0": 1,
+      "14.0": 1,
+      "15.0": 1,
+      "16.0": 1,
+      "17.0": 1,
+      "18.0": 1,
+      "19.0": 1,
+      "20.0": 1,
+      "21.0": 1,
+      "22.0": 1,
+      "23.0": 1,
+      "24.0": 1,
+      "25.0": 1,
+      "26.0": 1,
+      "27.0": 1,
+      "28.0": 1,
+      "29.0": 1,
+      "30.0": 1,
+      "31.0": 1,
+      "32.0": 1,
+      "33.0": 1,
+      "34.0": 1,
+      "35.0": 1
+    },
+    "nan_values": 0,
+    "infinite_values": 0,
+    "recordings_with_value_below_minus_1000": 0,
+    "fraction_recordings_with_value_below_minus_1000": 0.0,
+    "values_below_minus_1000": 0,
+    "recordings_with_value_equal_minus_5000": 0,
+    "fraction_recordings_with_value_equal_minus_5000": 0.0,
+    "values_equal_minus_5000": 0
+  },
+  {
+    "dataset_id": "fruit",
+    "recordings_observed": 276,
+    "recordings_reference_readme_unverified": 276,
+    "difference_observed_minus_reference": 0,
+    "median_samples": 59,
+    "channel_count_frequency": {
+      "6": 69,
+      "1": 207
+    },
+    "axis_unit_recording_counts": {
+      "s": 276
+    },
+    "recordings_with_irregular_time_axis": 266,
+    "label_recording_counts": {
+      "Ripe": 12,
+      "Unripe": 4
+    },
+    "nan_values": 0,
+    "infinite_values": 0,
+    "recordings_with_value_below_minus_1000": 0,
+    "fraction_recordings_with_value_below_minus_1000": 0.0,
+    "values_below_minus_1000": 0,
+    "recordings_with_value_equal_minus_5000": 0,
+    "fraction_recordings_with_value_equal_minus_5000": 0.0,
+    "values_equal_minus_5000": 0
+  }
+]

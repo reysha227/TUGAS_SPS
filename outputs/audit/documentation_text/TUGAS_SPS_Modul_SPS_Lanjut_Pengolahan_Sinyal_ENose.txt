@@ -1,0 +1,2808 @@
+DEPARTEMEN TEKNIK INSTRUMENTASI • INSTITUT TEKNOLOGI SEPULUH NOPEMBER
+Pengolahan Sinyal
+Electronic Nose
+Konvolusi, DFT, dan Filter Digital Lanjut
+dengan Python, Rust, dan Qt
+Modul Ajar Lanjutan
+Mata Kuliah Sistem Pengolahan Sinyal (SPS)
+Materi 1
+Kombinasi sinyal dasar: konvolusi – algoritma dan pemrograman
+Materi 2
+Basis waktu ke basis frekuensi: DFT/FFT – algoritma dan pemrograman
+Materi 3
+Aplikasi filter digital: pembuatan perangkat lunak filter
+Studi kasus
+Delapan dataset e-nose publik (MOS, MOX, polimer, NIR)
+Ahmad Radhy, S.Si., M.Si.
+Departemen Teknik Instrumentasi, Fakultas Vokasi
+Institut Teknologi Sepuluh Nopember, Surabaya
+Edisi 1 • November 2026
+
+Kata Pengantar
+Modul ini disusun sebagai materi lanjutan mata kuliah Sistem Pengolahan Sinyal (SPS) di
+Departemen Teknik Instrumentasi ITS. Tiga pokok bahasan inti mata kuliah tersebut, yaitu
+konvolusi, transformasi Fourier diskret (DFT), dan filter digital, biasanya diajarkan dengan sinyal
+sintetis: sinus murni, deret impuls, atau derau putih. Sinyal seperti itu bagus untuk memahami
+definisi, tetapi jarang menyiapkan mahasiswa menghadapi data instrumen yang sesungguhnya,
+yang selalu membawa drift, spike, saturasi, dan cuplikan yang tidak seragam.
+Karena itu modul ini memakai satu keluarga instrumen sebagai benang merah, yaitu electronic
+nose (e-nose): larik sensor gas yang keluarannya harus diolah sebelum dapat dikenali polanya.
+Delapan dataset publik dianalisis di sini, mulai dari pembusukan daging sapi, pemalsuan daging
+babi, campuran NH3/H2, bahan peledak, larik sensor polimer, modulasi termal bertingkat, kalibrasi
+bahan kimia dengan dua batch pengukuran, sampai kualitas buah dan sayur. Setiap algoritma
+dalam modul ini diturunkan dari definisinya, ditulis dua kali (Python/NumPy dan Rust), diuji
+silang terhadap SciPy, lalu diterapkan langsung pada data tersebut.
+Hasil akhirnya adalah perangkat lunak E-Nose Signal Lab: satu antarmuka Qt Quick (QML)
+yang sama persis dijalankan oleh dua backend, yaitu PySide6 untuk Python dan cxx-qt untuk
+Rust. Mahasiswa dapat melihat bahwa algoritma yang sama memberikan angka yang sama di
+dua bahasa, dan memahami di mana perbedaan kecepatannya muncul.
+Seluruh kode sumber, skrip analisis, dan data sampel disertakan bersama modul ini. Angka-
+angka di dalam teks dihasilkan oleh skrip scripts/make_figures.py; bila skrip dijalankan ulang,
+angka yang sama akan diperoleh.
+Surabaya, November 2026
+Ahmad Radhy
+ii
+
+Panduan Penggunaan Modul
+Capaian pembelajaran mata kuliah (CPMK) yang didukung
+Setelah menyelesaikan modul ini mahasiswa diharapkan mampu:
+CPMK-1 merumuskan operasi penghalusan, diferensiasi, dan pencocokan pola sebagai konvolusi, serta
+mengimplementasikan konvolusi langsung dari definisinya;
+CPMK-2 menghitung dan menafsirkan DFT/FFT, termasuk resolusi frekuensi, zero padding, kebocoran
+spektral, jendela, PSD Welch, dan STFT pada sinyal sensor nyata;
+CPMK-3 merancang filter FIR (metode jendela) dan IIR (Butterworth dengan transformasi bilinear),
+menganalisis respons magnitudo, fasa, dan group delay, serta memilih filter linear atau
+non-linear (median, Hampel) sesuai jenis gangguan;
+CPMK-4 membangun rantai pengolahan sinyal e-nose dari data mentah sampai fitur dan keputusan
+(klasifikasi/regresi) dengan validasi yang jujur;
+CPMK-5 mengembangkan perangkat lunak pengolah sinyal dengan backend Python dan Rust serta
+antarmuka grafis Qt.
+Peta modul
+Bab
+Isi
+Kaitan dengan materi SPS
+1
+E-nose sebagai sistem pengolahan sinyal; analisis
+delapan dataset
+Konteks dan motivasi
+2
+Konvolusi lanjut: kernel penghalus, Savitzky–
+Golay, turunan, korelasi silang, model sensor
+orde satu
+Materi 1 (konvolusi)
+3
+DFT lanjut: FFT radix-2, Goertzel, jendela,
+Welch, STFT, deskriptor Fourier
+Materi 2 (DFT)
+4
+Filter digital lanjut: FIR jendela, Butterworth–
+bilinear, filtfilt, median, Hampel, koreksi drift
+Materi 3 (filter)
+5
+Dari sinyal ke keputusan:
+fitur,
+PCA, k-
+NN/LDA, regresi, drift antar-batch
+Integrasi
+6
+Arsitektur perangkat lunak: backend Python &
+Rust, GUI Qt bersama
+Proyek pemrograman
+7
+Proyek dan penugasan
+Asesmen
+Prasyarat
+Mahasiswa diasumsikan sudah mengikuti tiga materi dasar SPS (definisi konvolusi diskret, DFT,
+dan persamaan beda), dapat menulis program Python dengan NumPy, dan mengenal dasar sensor
+gas kemoresistif. Pengetahuan Rust tidak diwajibkan: kode Rust disajikan berdampingan dengan
+padanan Python-nya.
+iii
+
+Bab 0. Panduan Penggunaan Modul
+Cara membaca
+Setiap bab dibuka dengan kotak Tujuan Pembelajaran, berisi teori yang diturunkan secara
+ringkas, algoritma dalam bentuk pseudokode, potongan kode Python dan Rust, lalu kotak Temuan
+dari Data yang memperlihatkan bagaimana teori tersebut tampil pada dataset nyata. Bab
+ditutup dengan Latihan dan Tugas. Notasi yang dipakai: x[n] sinyal diskret, h[n] respons
+impuls, fs frekuensi cuplik, Ts = 1/fs periode cuplik, X[k] koefisien DFT, dan H(ejω) respons
+frekuensi.
+Struktur berkas pendamping
+Kode 1: Struktur direktori proyek sps-enose
+sps-enose/
+|-- python/enose_sps/
+dsp.py
+loaders.py
+pipeline.py
+backend.py
+|-- python/gui/app.py
+backend PySide6 untuk QML
+|-- python/tests/
+uji silang NumPy vs SciPy vs Rust (pytest)
+|-- rust/enose-dsp/
+crate DSP (lib + CLI + binding PyO3)
+|-- rust/enose-gui/
+backend cxx-qt untuk QML yang sama
+|-- qml/
+Main.qml, Plot.qml
+(antarmuka bersama)
+|-- scripts/
+make_figures.py, export_unified.py
+|-- sample_data/
+110 rekaman CSV terpadu dari 8 dataset
+‘-- ebook/
+naskah LaTeX modul ini
+iv
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+Daftar Isi
+Kata Pengantar
+ii
+Panduan Penggunaan Modul
+iii
+1
+E-Nose sebagai Sistem Pengolahan Sinyal
+1
+1.1
+Dari hidung biologis ke larik sensor . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1
+1.2
+Model sinyal sensor kemoresistif . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2
+1.3
+Delapan dataset studi kasus . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2
+1.4
+Hasil analisis awal: gangguan apa saja yang ada? . . . . . . . . . . . . . . . . . . .
+2
+1.5
+Format CSV terpadu . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2
+Konvolusi Lanjut: Kernel, Turunan, dan Model Sensor
+6
+2.1
+Konvolusi diskret: dari definisi ke algoritma . . . . . . . . . . . . . . . . . . . . . .
+6
+2.1.1
+Efek tepi
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+2.2
+Kernel penghalus dan spektrumnya . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+2.3
+Filter Savitzky–Golay: penghalusan sebagai regresi lokal . . . . . . . . . . . . . . .
+8
+2.4
+Kernel turunan dan deteksi kejadian . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+2.5
+Korelasi silang sebagai matched filter . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+2.6
+Model sensor orde satu dan kompensasi dinamik
+. . . . . . . . . . . . . . . . . . .
+9
+3
+DFT Lanjut: FFT, Jendela, PSD, dan STFT
+11
+3.1
+DFT sebagai perkalian matriks . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+3.2
+FFT radix-2 Cooley–Tukey
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+3.2.1
+Algoritma Goertzel . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+3.3
+Zero padding, kebocoran, dan jendela . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+3.4
+Rapat spektral daya: periodogram dan Welch . . . . . . . . . . . . . . . . . . . . .
+13
+3.5
+STFT: spektrum yang berubah terhadap waktu . . . . . . . . . . . . . . . . . . . .
+14
+3.6
+Koefisien DFT sebagai fitur . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+4
+Filter Digital Lanjut: Perancangan dan Perangkat Lunak Filter
+16
+4.1
+Persamaan beda dan dua keluarga filter . . . . . . . . . . . . . . . . . . . . . . . .
+16
+4.2
+FIR dengan metode jendela . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16
+4.3
+IIR Butterworth dengan transformasi bilinear . . . . . . . . . . . . . . . . . . . . .
+17
+4.4
+Implementasi: bentuk langsung II tertransposisi . . . . . . . . . . . . . . . . . . . .
+17
+4.5
+Magnitudo, fasa, dan group delay . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+4.5.1
+Filter fasa nol: filtfilt . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+4.6
+Filter non-linear untuk gangguan impulsif . . . . . . . . . . . . . . . . . . . . . . .
+19
+4.7
+Koreksi drift dengan filter lolos-tinggi
+. . . . . . . . . . . . . . . . . . . . . . . . .
+20
+v
+
+DAFTAR ISI
+4.8
+Panduan memilih filter . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20
+5
+Dari Sinyal ke Keputusan
+22
+5.1
+Fitur respons . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+5.2
+PCA: melihat sebelum mengklasifikasi . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+5.3
+Hasil klasifikasi dan regresi
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+5.4
+Drift antar-batch dan koefisien silhouette
+. . . . . . . . . . . . . . . . . . . . . . .
+24
+6
+Arsitektur Perangkat Lunak: Backend Python & Rust dengan GUI Qt
+26
+6.1
+Gambaran arsitektur . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+26
+6.2
+Menjembatani Rust ke Python dengan PyO3
+. . . . . . . . . . . . . . . . . . . . .
+27
+6.3
+Antarmuka QML bersama . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+27
+6.3.1
+Backend Python (PySide6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+6.3.2
+Backend Rust (cxx-qt) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+6.4
+Kesetaraan numerik dan pengujian . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+6.5
+Benchmark: kapan Rust lebih cepat? . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+6.6
+Menjalankan perangkat lunak . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+7
+Proyek dan Penugasan
+32
+7.1
+Paket proyek
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+7.2
+Rubrik penilaian . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+7.3
+Daftar periksa sebelum menyerahkan . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+A Instalasi Lingkungan Kerja
+34
+B Ringkasan API
+35
+vi
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+Daftar Gambar
+1.1
+Rantai pengolahan sinyal e-nose dan kaitannya dengan bab-bab dalam modul. . . .
+1
+1.2
+Satu rekaman dari setiap dataset (enam kanal pertama, masing-masing diskalakan
+ke [0, 1]). Bentuk sinyalnya sangat beragam: kurva pembusukan berjam-jam, pulsa
+paparan-pembersihan, sinyal ADC terkuantisasi kasar, sampai respons terhadap
+tegangan pemanas. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2.1
+Penghalusan sinyal MQ135 pada rekaman tenderloin (dataset beef) dengan konvolusi.
+Kiri: MA dengan M = 15 dan M = 61 serta kernel Gaussian σ = 10. Kanan:
+spektrum magnitudo ketiga kernel. MA M = 15 memberikan SNR estimasi 16,4
+dB antara sinyal mentah dan hasil penghalusan.
+. . . . . . . . . . . . . . . . . . .
+8
+2.2
+Deteksi awal paparan pada sensor IDA1-S1 (dataset polymer array). Atas: resistansi
+dan titik awal yang terdeteksi. Bawah: turunan beda pusat (abu-abu) jauh lebih
+berderau daripada turunan Savitzky–Golay (jendela 9, derajat 2). . . . . . . . . . .
+9
+2.3
+Korelasi silang ternormalisasi antara seluruh rekaman IDA1-S1 dan templat satu
+siklus paparan 40 menit. Puncak-puncak muncul pada siklus berbentuk serupa;
+amplitudonya membesar pada paparan berkonsentrasi tinggi. . . . . . . . . . . . .
+9
+2.4
+Kompensasi dinamik. Kiri: model respons impuls orde satu dengan τ = 6 s. Kanan:
+respons MOX4 yang terukur dan hasil filter invers persamaan (2.5).
+. . . . . . . .
+10
+3.1
+Kiri: satu rekaman pork (MQ2, N = 60) yang terkuantisasi kasar. Tengah: zero
+padding hanya memperhalus tampilan spektrum. Kanan: pengaruh jendela pada
+kebocoran spektral. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+3.2
+Kiri: PSD Welch (segmen 128 sampel) tiga kanal kalibrasi pada 300 s pertama
+(baseline). Kanan: 40 sampel pertama G01 memperlihatkan nilai yang ditahan
+beberapa sampel. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+3.3
+Magnitudo STFT sensor IDA1-S1 (polymer array). . . . . . . . . . . . . . . . . . .
+14
+3.4
+Akurasi validasi silang 5 lipat (k-NN, k = 5) sebagai fungsi jumlah bin DFT K per
+kanal, dibandingkan dengan empat fitur domain waktu per kanal.
+. . . . . . . . .
+15
+4.1
+Empat filter lolos-rendah dengan fc = 0,05 Hz pada fs = 1 Hz. Kiri: magnitudo.
+Kanan: group delay (tidak digambar di dekat nol respons, tempat fasa tidak ter-
+definisi). MA dan FIR berfasa linear (delay konstan 10 dan 20 sampel); Butterworth
+orde 6 paling tajam tetapi delaynya paling tidak rata.
+. . . . . . . . . . . . . . . .
+18
+4.2
+Respons MOX4 satu sampel explosives yang difilter dengan Butterworth orde 4
+(fc = 0,03 Hz). Filter kausal menggeser puncak 9 s ke belakang dan meninggikan
+ekor; filtfilt tidak menggeser. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+4.3
+Potongan 240 s dari rekaman kalibrasi yang memuat dropout impulsif. MA menye-
+barkan spike menjadi lekukan; median menghapusnya; Hampel gagal menghapus
+spike yang menempel pada tepi langkah besar.
+. . . . . . . . . . . . . . . . . . . .
+19
+4.4
+Pemisahan komponen lambat dan cepat pada kanal MQ3 rekaman tenderloin. . . .
+20
+vii
+
+DAFTAR GAMBAR
+5.1
+PCA fitur dataset pork (420 rekaman, 7 komposisi). Kiri: fitur dari sinyal mentah.
+Kanan: fitur setelah filter Savitzky–Golay. S010 dan S090 membentuk klaster yang
+jelas; komposisi lain bertumpang tindih di dua komponen utama. . . . . . . . . . .
+23
+5.2
+Regresi konsentrasi NH3 dan H2 dari 35 campuran dengan ridge regression, validasi
+leave-one-out. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+24
+5.3
+Kiri:
+PCA fitur kalibrasi untuk delapan bahan kimia, batch Desember 2021
+(lingkaran) dan April 2022 (segitiga); delapan pencilan akibat saturasi sensor
+berada di luar tampilan. Kanan: silhouette antar-batch per bahan kimia.
+. . . . .
+25
+6.1
+Arsitektur E-Nose Signal Lab. Panah putus-putus: aliran data; PyO3 memu-
+ngkinkan GUI Python memakai inti Rust. . . . . . . . . . . . . . . . . . . . . . . .
+26
+6.2
+E-Nose Signal Lab dengan antarmuka QML yang identik. Panel kiri: baseline,
+filter dan parameternya, jendela spektrum, serta fitur hasil. Kanan: domain waktu,
+spektrum amplitudo sebelum/sesudah filter, dan respons magnitudo filter. . . . . .
+30
+viii
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+Daftar Tabel
+1.1
+Ringkasan delapan dataset setelah dibaca oleh enose_sps.loaders.
+N adalah
+median panjang rekaman. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3
+4.1
+Ringkasan pemilihan filter untuk sinyal e-nose. . . . . . . . . . . . . . . . . . . . .
+21
+5.1
+Hasil klasifikasi (akurasi, %) dan regresi. Pra-pemrosesan dan fitur dijelaskan di teks. 23
+6.1
+Padanan modul Python dan Rust.
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+27
+6.2
+Kontrak objek Backend yang harus dipenuhi kedua bahasa. . . . . . . . . . . . . . .
+28
+6.3
+Waktu eksekusi rata-rata (ms) untuk sinyal N = 4096 (kecuali DFT, N = 512),
+diukur dari Python. Kolom Rust mencakup biaya konversi data Python ↔Rust. .
+31
+7.1
+Rubrik penilaian proyek. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+33
+ix
+
+Daftar Kode
+1
+Struktur direktori proyek sps-enose
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+iv
+1.1
+Contoh berkas CSV terpadu (pork) . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4
+2.1
+Python: dsp.convolve . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+2.2
+Rust: conv::convolve
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+3.1
+Inti FFT di spectral.rs; tipe Complex ditulis sendiri di complex.rs. . . . . . . . . .
+12
+4.1
+Perancangan Butterworth di filters.rs (dipersingkat) . . . . . . . . . . . . . . . .
+17
+4.2
+Python: dsp.lfilter . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+4.3
+Rust: filters::lfilter_state
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+6.1
+Binding PyO3 di rust/enose-dsp/src/python.rs (potongan) . . . . . . . . . . . . .
+27
+6.2
+Potongan Main.qml: satu baris membuat objek backend, apa pun bahasanya . . . .
+27
+6.3
+Pendaftaran kelas QML di python/gui/app.py . . . . . . . . . . . . . . . . . . . . .
+28
+6.4
+Jembatan cxx-qt di rust/enose-gui/src/backend.rs (potongan) . . . . . . . . . . .
+29
+6.5
+Membangun dan menjalankan semua komponen (Linux; lihat Lampiran A untuk
+Windows) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+x
+
+1
+BAB
+E-Nose sebagai Sistem Pengolahan Sinyal
+Tujuan Pembelajaran
+Setelah mempelajari bab ini mahasiswa mampu:
+• menjelaskan rantai pengukuran e-nose dari molekul gas sampai vektor fitur;
+• memodelkan respons sensor kemoresistif sebagai sistem dinamik dan menunjukkan di
+mana konvolusi, DFT, dan filter berperan;
+• membaca karakteristik delapan dataset (struktur, frekuensi cuplik, jenis gangguan)
+sebelum memilih algoritma.
+1.1
+Dari hidung biologis ke larik sensor
+Gagasan e-nose berangkat dari pengamatan bahwa sistem penciuman mamalia tidak memakai
+satu reseptor untuk satu bau, melainkan banyak reseptor yang masing-masing bereaksi luas dan
+saling tumpang tindih; identitas bau dikodekan oleh pola aktivasi seluruh reseptor. Persaud
+dan Dodd menunjukkan bahwa larik sensor semikonduktor yang selektivitasnya rendah tetap
+dapat membedakan bau bila polanya dianalisis bersama [1]. Sejak itu e-nose berkembang menjadi
+instrumen yang terdiri atas tiga blok: larik sensor dengan selektivitas silang, elektronika akuisisi,
+dan pengolahan sinyal serta pengenalan pola [2, 3].
+Blok terakhir inilah yang menjadi pokok modul ini. Tinjauan Marco dan Gutierrez-Galvez
+membagi pengolahan sinyal e-nose menjadi tahap pra-pemrosesan (penghalusan, koreksi baseline,
+penolakan pencilan), ekstraksi fitur (fitur statis dan dinamis, domain waktu maupun frekuensi),
+reduksi dimensi, lalu klasifikasi atau regresi [4]. Gambar 1.1 memetakan tahap-tahap tersebut ke
+tiga materi SPS.
+Molekul gas
+(analit + matriks)
+Larik sensor
+Ri(t)
+Pengkondisi
++ ADC, fs
+Pra-pemrosesan
+baseline, filter
+Fitur
+waktu & frekuensi
+PCA, k-NN, LDA,
+regresi
+Keputusan
+kelas / ppm
+model y = x ∗h (Bab 2)
+filter (Bab 4)
+DFT, STFT (Bab 3)
+validasi (Bab 5)
+Gambar 1.1: Rantai pengolahan sinyal e-nose dan kaitannya dengan bab-bab dalam modul.
+1
+
+Bab 1. E-Nose sebagai Sistem Pengolahan Sinyal
+1.2
+Model sinyal sensor kemoresistif
+Sensor oksida logam (MOS/MOX) dan komposit polimer–karbon adalah kemoresistor: resis-
+tansinya R(t) berubah ketika molekul gas teradsorpsi. Untuk tujuan pengolahan sinyal, perilaku
+tersebut cukup didekati oleh empat komponen,
+y[n] =
+ c ∗h
+[n]
+|
+{z
+}
+respons kimia
++ d[n]
+|{z}
+drift
++ v[n]
+|{z}
+derau
++
+s[n]
+|{z}
+spike/artefak
+,
+(1.1)
+dengan c[n] profil konsentrasi di ruang sensor, h[n] respons impuls sensor (umumnya mirip sistem
+orde satu dengan konstanta waktu τ puluhan detik), d[n] variasi lambat akibat suhu, kelembapan,
+dan penuaan sensor, v[n] derau lebar pita dari elektronika dan kuantisasi ADC, serta s[n] gangguan
+impulsif seperti putusnya komunikasi atau saturasi.
+Persamaan (1.1) langsung menunjukkan tugas tiap materi SPS. Suku pertama adalah konvolusi:
+jika h diketahui, kita dapat memperkirakan c dengan dekonvolusi (Bab 2). Suku d dan v menempati
+pita frekuensi berbeda, sehingga DFT memberi cara untuk melihat pemisahannya (Bab 3) dan
+filter memberi cara untuk memisahkannya (Bab 4). Suku s tidak dapat dipisahkan dengan filter
+linear dan membutuhkan filter non-linear. Di sisi lain, kebanyakan fitur e-nose dihitung setelah
+manipulasi baseline, misalnya respons relatif
+yrel[n] = y[n] −y0
+y0
+,
+y0 = 1
+Nb
+Nb−1
+X
+n=0
+y[n],
+(1.2)
+yang menghilangkan perbedaan resistansi awal antar sensor [3].
+1.3
+Delapan dataset studi kasus
+Arsip Datasets.zip berisi delapan dataset publik. Tabel 1.1 merangkum hasil pembacaan dengan
+modul enose_sps.loaders, yang mengubah setiap rekaman menjadi objek Recording berisi sumbu
+waktu, matriks sensor N × C, nama kanal, fs, label, dan metadata.
+Dataset NH3/H2 dan buah/sayur tidak disertai artikel jurnal; deskripsinya diambil dari
+dokumen yang menyertai arsip.
+Untuk dataset pemalsuan daging, kode berkas S000–S100
+ditafsirkan sebagai persentase babi dalam campuran sesuai artikel datanya, yang juga menyebutkan
+bahwa setiap siklus direkam selama 120 s [7]; dengan 60 baris per berkas, periode cuplik menjadi
+2 s. Perlu dicatat bahwa deskripsi di IEEE DataPort menuliskan komposisi dengan urutan
+sebaliknya (gram daging sapi), sehingga mahasiswa sebaiknya selalu memeriksa silang metadata
+sebelum menarik kesimpulan.
+1.4
+Hasil analisis awal: gangguan apa saja yang ada?
+Sebelum memilih algoritma, setiap dataset diperiksa secara visual dan statistik (Gambar 1.2).
+Kotak berikut merangkum temuan yang menentukan isi bab-bab selanjutnya.
+Temuan dari Data
+1. Derau lebar pita dan langkah mendadak (beef). Sinyal MQ135 pada potongan
+tenderloin bergerak turun perlahan selama 37 jam tetapi ditumpangi fluktuasi cepat dan
+lonjakan pendek. Ini kasus klasik penghalusan dengan konvolusi (Bab 2).
+2. Kuantisasi kasar (pork). Keluaran ADC Arduino hanya berubah 1–3 count di sekitar
+nilai 195, sehingga sinyal berbentuk tangga. Resolusi frekuensi dari 60 sampel juga
+2
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+1.4. HASIL ANALISIS AWAL: GANGGUAN APA SAJA YANG ADA?
+Tabel 1.1: Ringkasan delapan dataset setelah dibaca oleh enose_sps.loaders. N adalah median panjang
+rekaman.
+Dataset
+Sensor
+Rekaman
+N
+Ts
+Label / tugas
+Beef cuts [5, 6]
+11 MOS (seri
+MQ)
+12
+2220
+60 s
+12 potongan daging; kuali-
+tas 1–4 per menit dan TVC
+(regresi)
+Pork adulteration
+[7]
+8 MOS (MQ) +
+suhu, RH
+420
+60
+2 s
+7 komposisi (S000–S100),
+60 ulangan per kelas
+NH3/H2 mixture
+10 kanal
+ternormalisasi
+35
+1501
+1 sampel
+35 campuran, konsentrasi 0–
+350 ppm (regresi)
+Mixed explosives
+[8]
+6 MOX + suhu
+420
+300
+1 s
+biner: ada/tidak ada bahan
+peledak
+Polymer vapour
+array [9]
+56 komposit
+polimer–karbon
+(8 IDA × 7)
+1 (47 siklus)
+3800
+30 s
+4 uap, 9 konsentrasi 0,5–
+20 % P/P0
+Staircase thermal
+modulation [10]
+30 MOS × 15
+tegangan
+pemanas
+99
+15
+0,2 V
+11 bau, 9 ulangan
+Calibration
+chemicals [11]
+39 kanal gas +
+7 lingkungan
+418
+1454
+1 s
+14 bahan kimia × 3 kon-
+sentrasi, 2 batch (Des 2021,
+Apr 2022)
+Fruit/vegetable
+quality
+MQ-4, MQ-135,
+TGS2602,
+AS7263 (6 kanal
+NIR)
+276
+59
+tidak seragam
+10 komoditas, kematangan
+unripe/ripe/rotten
+sangat terbatas (Bab 3).
+3. Dropout impulsif dan saturasi panjang (calibration). Sebanyak 53 berkas memuat
+dropout impulsif singkat, sedangkan 6 berkas mengalami saturasi panjang ke nilai −5000
+(sensor tidak terbaca). Jenis pertama ditangani filter median/Hampel (Bab 4); jenis
+kedua harus ditandai sebagai data tidak valid, bukan difilter.
+4. Sampel berulang (sample-and-hold) (calibration). Sekitar 25 % pasangan sampel
+berurutan bernilai persis sama: sensor diperbarui lebih lambat daripada laju penyimpanan
+1 Hz. Efeknya tampak di spektrum (Bab 3).
+5. Paparan periodik berjam-jam (polymer array). Satu sensor merekam 47 siklus
+paparan 20 menit + pembersihan 20 menit selama 31,7 jam, dengan amplitudo yang
+meningkat mengikuti konsentrasi. Struktur periodik ini cocok untuk deteksi tepi dengan
+kernel turunan dan untuk STFT.
+6. Transien cepat (explosives). Respons MOX naik dalam beberapa detik dan meluruh
+puluhan detik; fasa filter menjadi penting karena waktu puncak dipakai sebagai fitur
+(Bab 4).
+7. Drift antar-batch (calibration). Bahan kimia yang sama yang diukur pada Desember
+2021 dan April 2022 membentuk klaster terpisah di ruang fitur (Bab 5).
+8. Cuplikan tidak seragam (fruit). Sensor gas dicuplik setiap ±67 s dalam sesi-sesi
+pendek yang dipisahkan jeda sekitar satu hari, sedangkan kanal NIR rata-rata dicuplik
+sekali per hari selama ±9 hari. DFT tidak boleh diterapkan langsung pada deret seperti
+ini tanpa segmentasi atau interpolasi ulang.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+3
+
+Bab 1. E-Nose sebagai Sistem Pengolahan Sinyal
+1.5
+Format CSV terpadu
+Delapan format asli (XLSX, CSV, HDF5, TXT berkolom spasi dengan teks Mandarin, serta
+CSV berformat "unit:nilai") diseragamkan oleh skrip scripts/export_unified.py menjadi satu
+berkas CSV per rekaman:
+Kode 1.1: Contoh berkas CSV terpadu (pork)
+# dataset=pork; name=S000_10; label=S000; fs=0.5
+time_s,MQ2,MQ4,MQ6,MQ9,MQ135,MQ136,MQ137,MQ138
+0,197,257,265,285,269,806,348,130
+2,197,258,265,285,269,806,348,130
+Baris komentar membawa fs sehingga program lain, termasuk aplikasi Rust di Bab 6, tidak
+memerlukan kode khusus untuk tiap dataset. Folder sample_data/ berisi 110 rekaman contoh
+dalam format ini.
+Latihan dan Tugas
+1. Muat dataset calibration dengan loaders.load_calibration. Hitung untuk setiap
+berkas fraksi sampel yang bernilai < −1000. Berapa berkas yang melampaui 1 %?
+Jelaskan mengapa berkas seperti itu tidak boleh langsung dimasukkan ke pelatihan
+klasifier.
+2. Pada dataset fruit, plot ∆t antar-sampel kanal MQ-4 untuk satu buah. Usulkan dua
+strategi agar DFT tetap dapat digunakan.
+3. Turunkan persamaan (1.2) untuk sensor tipe-p yang resistansinya naik saat terpapar
+gas pereduksi. Apakah tanda yrel berubah? Apa akibatnya bagi fitur “puncak”?
+4
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+1.5. FORMAT CSV TERPADU
+0
+500
+1000
+1500
+2000
+time (min)
+0
+1
+min-max scaled
+Beef cuts spoilage
+0
+20
+40
+60
+sample
+0
+1
+Pork adulteration
+0
+500
+1000
+1500
+sample
+0
+1
+NH3/H2 mixture
+0
+100
+200
+300
+time (s)
+0
+1
+Mixed explosives
+0
+10
+20
+30
+time (h)
+0
+1
+min-max scaled
+Polymer vapour array
+3
+4
+5
+heater voltage (V)
+0
+1
+Staircase thermal mod.
+0
+500
+1000
+1500
+time (s)
+0
+1
+Calibration chemicals
+0
+200
+400
+600
+time (h)
+0
+1
+Fruit/vegetable quality
+One recording from each dataset (first six channels, each scaled to [0, 1])
+Gambar 1.2: Satu rekaman dari setiap dataset (enam kanal pertama, masing-masing diskalakan ke
+[0, 1]). Bentuk sinyalnya sangat beragam: kurva pembusukan berjam-jam, pulsa paparan-
+pembersihan, sinyal ADC terkuantisasi kasar, sampai respons terhadap tegangan pemanas.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+5
+
+2
+BAB
+Konvolusi Lanjut: Kernel, Turunan, dan Model Sen-
+sor
+Tujuan Pembelajaran
+• Mengimplementasikan konvolusi linear langsung (mode full, same, valid) dan mema-
+hami efek tepi.
+• Merancang kernel penghalus (rerata bergerak, Gaussian, Savitzky–Golay) dan kernel
+turunan, lalu menganalisis spektrumnya.
+• Memakai korelasi silang sebagai matched filter untuk menemukan pola berulang.
+• Memodelkan sensor sebagai sistem orde satu, y = c ∗h, dan melakukan kompensasi
+dinamik.
+2.1
+Konvolusi diskret: dari definisi ke algoritma
+Untuk sistem linear tak-ubah waktu (LTI) dengan respons impuls h[k], k = 0, . . . , M −1, keluaran
+terhadap masukan x[n], n = 0, . . . , N −1, adalah
+y[n] = (x ∗h)[n] =
+M−1
+X
+k=0
+h[k] x[n −k],
+n = 0, 1, . . . , N + M −2.
+(2.1)
+Ada dua cara membaca persamaan ini. Cara pertama (sisi keluaran) menghitung setiap y[n]
+sebagai hasil kali titik antara h yang dibalik dan potongan x. Cara kedua (sisi masukan atau
+shift-and-add) melihat bahwa setiap koefisien h[k] menambahkan salinan x yang digeser k sampel
+dan diskalakan h[k]. Cara kedua lebih mudah divektorkan dan dipakai di enose_sps.dsp.convolve
+maupun di crate Rust (Algoritma 1).
+Algoritma 1: Konvolusi linear langsung (shift-and-add)
+Masukan: x[0..N −1], h[0..M −1], mode ∈{full, same, valid}
+Keluaran: y
+1 y[0..N + M −2] ←0;
+2 for k ←0 to M −1 do
+3
+for i ←0 to N −1 do
+4
+y[k + i] ←y[k + i] + h[k] x[i];
+5 if mode = same then return y[s..s + N −1] dengan s = ⌊(M −1)/2⌋;
+6 if mode = valid then return y[M −1..N −1];
+7 return y;
+Kompleksitasnya O(NM). Untuk kernel pendek (M ≲64) cara langsung lebih cepat daripada
+konvolusi via FFT yang berkompleksitas O((N +M) log(N +M)); untuk kernel panjang, sebaliknya.
+6
+
+2.2. KERNEL PENGHALUS DAN SPEKTRUMNYA
+Kode 2.1: Python: dsp.convolve
+1 def convolve(x, h, mode="full"):
+2
+x = np.asarray(x, float)
+3
+h = np.asarray(h, float)
+4
+n, m = len(x), len(h)
+5
+y = np.zeros(n + m - 1)
+6
+for k in range(m):
+# shift-and-add
+7
+y[k:k + n] += h[k] * x
+8
+if mode == "same":
+9
+s = (m - 1) // 2
+10
+return y[s:s + n]
+11
+if mode == "valid":
+12
+return y[m - 1:n]
+13
+return y
+Kode 2.2: Rust: conv::convolve
+1 pub fn convolve(x: &[f64], h: &[f64],
+2
+mode: Mode) -> Vec<f64> {
+3
+let (n, m) = (x.len(), h.len());
+4
+let mut y = vec![0.0; n + m - 1];
+5
+for (k, &hk) in h.iter().enumerate() {
+6
+for (i, &xi) in x.iter().enumerate
+() {
+7
+y[k + i] += hk * xi;
+8
+}
+9
+}
+10
+match mode {
+11
+Mode::Full => y,
+12
+Mode::Same => { let s = (m - 1) / 2;
+13
+y[s..s + n].to_vec() }
+14
+Mode::Valid => y[m - 1..n].to_vec(),
+15
+}
+16 }
+2.1.1 Efek tepi
+Mode same secara implisit menganggap x[n] = 0 di luar rentang data. Bagi sinyal sensor yang
+tidak berpusat di nol, asumsi ini menarik keluaran ke arah nol di kedua ujung, terlihat sebagai
+“jatuhnya” kurva hasil penghalusan pada awal dan akhir Gambar 2.1. Ada tiga cara mengatasinya:
+(i) memakai mode valid dan menerima sinyal yang lebih pendek, (ii) mengurangi rerata sebelum
+konvolusi lalu menambahkannya kembali, atau (iii) memperpanjang sinyal secara simetris ganjil,
+x[−k] = 2x[0] −x[k], yang dipakai pada filter Savitzky–Golay dan filtfilt di modul ini.
+2.2
+Kernel penghalus dan spektrumnya
+Rerata bergerak (moving average, MA) dengan panjang M memiliki h[k] = 1/M. Respons
+frekuensinya adalah kernel Dirichlet,
+HMA(ejω) = 1
+M
+M−1
+X
+k=0
+e−jωk = sin(Mω/2)
+M sin(ω/2) e−jω(M−1)/2,
+(2.2)
+yang mempunyai nol tepat pada ω = 2πm/M tetapi lobus samping hanya sekitar −13 dB di
+bawah lobus utama. Akibatnya MA melewatkan sebagian derau frekuensi tinggi. Kernel Gaussian
+h[k] ∝e−k2/(2σ2) tidak mempunyai lobus samping karena transformasi Fourier Gaussian juga
+Gaussian; harganya adalah transisi yang lebih landai.
+Temuan: lonjakan pendek pada data beef
+MA M = 61 (satu jam) menghapus fluktuasi cepat, tetapi juga melebarkan setiap langkah
+mendadak menjadi rampa sepanjang satu jam, karena konvolusi dengan kotak berarti
+integrasi. Bila waktu terjadinya perubahan kualitas daging adalah informasi penting, kernel
+panjang justru merusaknya. Pilihan panjang kernel harus dibuat berdasarkan skala waktu
+fenomena, bukan sekadar “semakin halus semakin baik”.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+7
+
+Bab 2. Konvolusi Lanjut: Kernel, Turunan, dan Model Sensor
+0
+500
+1000
+1500
+2000
+time (min)
+6
+8
+10
+12
+14
+16
+18
+20
+sensor output (a.u.)
+Beef (tenderloin) spoilage: smoothing by convolution
+raw MQ135
+moving average M=15
+moving average M=61
+Gaussian σ=10
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+frequency (cycles/sample)
+−70
+−60
+−50
+−40
+−30
+−20
+−10
+0
+|H| (dB)
+Kernel spectra
+MA M=15
+MA M=61
+Gaussian
+Gambar 2.1: Penghalusan sinyal MQ135 pada rekaman tenderloin (dataset beef) dengan konvolusi. Kiri:
+MA dengan M = 15 dan M = 61 serta kernel Gaussian σ = 10.
+Kanan: spektrum
+magnitudo ketiga kernel. MA M = 15 memberikan SNR estimasi 16,4 dB antara sinyal
+mentah dan hasil penghalusan.
+2.3
+Filter Savitzky–Golay: penghalusan sebagai regresi lokal
+Savitzky dan Golay menunjukkan bahwa mencocokkan polinomial derajat p dengan kuadrat
+terkecil pada jendela 2m + 1 sampel, lalu mengambil nilai polinomial di titik tengah, setara
+dengan konvolusi dengan kernel tetap [12, 13]. Misalkan A matriks Vandermonde berukuran
+(2m+1)×(p+1) dengan Aij = k j
+i , ki = −m, . . . , m. Koefisien polinomial terbaik untuk potongan
+data x adalah
+ˆc = (A⊤A)−1A⊤x = A+x.
+(2.3)
+Nilai halus di pusat jendela adalah ˆc0, yaitu baris ke-0 dari A+ dikalikan x. Turunan ke-d di pusat
+adalah d! ˆcd/T d
+s . Karena A+ tidak bergantung pada data, baris-barisnya adalah kernel konvolusi:
+h(d) = d!
+T d
+s
+A+
+d, ·
+(dibalik untuk urutan konvolusi).
+(2.4)
+Keunggulannya dibanding MA adalah puncak dan lebar puncak lebih terjaga, karena polinomial
+derajat p dapat mengikuti lengkungan sinyal. Implementasi Rust menyelesaikan persamaan normal
+(A⊤A)c = A⊤ei dengan eliminasi Gauss sendiri (linalg::solve), sehingga tidak bergantung pada
+pustaka aljabar linear eksternal.
+2.4
+Kernel turunan dan deteksi kejadian
+Turunan pusat ˙x[n] ≈(x[n + 1] −x[n −1])/(2Ts) adalah konvolusi dengan h = [1, 0, −1]/(2Ts).
+Respons frekuensinya H(ejω) = j sin ω/Ts menguatkan frekuensi tinggi, sehingga derau ikut
+diperbesar. Turunan Savitzky–Golay (d = 1) menggabungkan diferensiasi dan penghalusan dalam
+satu kernel.
+Gambar 2.2 menerapkan keduanya pada rekaman 31,7 jam satu sensor polimer. Awal paparan
+dideteksi ketika turunan SG melampaui ambang 4× MAD (median deviasi absolut, ukuran
+sebaran yang tahan pencilan), lalu indeks digeser mundur ke minimum lokal terdekat. Metode
+ini menemukan 27 awal paparan yang responsnya cukup besar pada sensor tersebut; paparan
+berkonsentrasi rendah lainnya tenggelam di bawah ambang.
+8
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+2.5. KORELASI SILANG SEBAGAI MATCHED FILTER
+92.5
+95.0
+97.5
+100.0
+102.5
+105.0
+R (kΩ)
+Polymer sensor IDA1-S1: 31.7 h of repeated vapour exposures
+detected onset
+0
+5
+10
+15
+20
+25
+30
+time (h)
+−60
+−40
+−20
+0
+20
+40
+60
+dR/dt (Ω/s)
+central difference [1,0,-1]/2Δt
+Savitzky-Golay derivative (9, 2)
+threshold 4·MAD
+Gambar 2.2: Deteksi awal paparan pada sensor IDA1-S1 (dataset polymer array). Atas: resistansi dan
+titik awal yang terdeteksi. Bawah: turunan beda pusat (abu-abu) jauh lebih berderau
+daripada turunan Savitzky–Golay (jendela 9, derajat 2).
+2.5
+Korelasi silang sebagai matched filter
+Korelasi silang rxy[ℓ] = P
+n x[n + ℓ] y[n] sama dengan konvolusi x dengan y yang dibalik waktu:
+rxy = x ∗y[−n]. Jika y adalah templat satu siklus respons, maka rxy memuncak di lokasi-lokasi
+tempat pola serupa muncul. Inilah matched filter, yang secara teori memaksimalkan SNR untuk
+mendeteksi sinyal berbentuk diketahui dalam derau putih. Dengan normalisasi oleh ∥x∥∥y∥, nilai
+r berada di [−1, 1].
+0
+5
+10
+15
+20
+25
+30
+lag (h)
+−0.2
+−0.1
+0.0
+0.1
+0.2
+0.3
+normalised rxy
+Cross-correlation of the whole record with one 40-min exposure template
+Gambar 2.3: Korelasi silang ternormalisasi antara seluruh rekaman IDA1-S1 dan templat satu siklus
+paparan 40 menit. Puncak-puncak muncul pada siklus berbentuk serupa; amplitudonya
+membesar pada paparan berkonsentrasi tinggi.
+2.6
+Model sensor orde satu dan kompensasi dinamik
+Jika sensor berperilaku seperti sistem orde satu, τ ˙y + y = c, maka dalam waktu diskret respons
+impulsnya adalah eksponensial h[n] ∝e−nTs/τ dan keluaran yang terukur adalah y = c ∗h.
+Konstanta waktu yang panjang membuat e-nose lambat: kita harus menunggu beberapa τ sampai
+respons mencapai keadaan tunak.
+Membalik persamaan diferensialnya memberikan penaksir masukan
+ˆc[n] = y[n] + τ ˙y[n],
+(2.5)
+SPS Lanjut – Pengolahan Sinyal E-Nose
+9
+
+Bab 2. Konvolusi Lanjut: Kernel, Turunan, dan Model Sensor
+yaitu filter invers orde satu. Dalam praktik ˙y dihitung dengan turunan Savitzky–Golay agar derau
+tidak meledak. Gambar 2.4 memperlihatkan hasilnya pada satu sampel bahan peledak: τ ≈6 s
+diperkirakan dari waktu respons mencapai 63,2 % puncak, dan sinyal hasil kompensasi naik jauh
+lebih cepat sehingga keputusan dapat diambil lebih awal.
+0
+5
+10
+15
+20
+25
+30
+35
+n (s)
+0.00
+0.02
+0.04
+0.06
+0.08
+0.10
+0.12
+0.14
+0.16
+h[n]
+Sensor impulse response model h[n] (τ = 6 s)
+0
+50
+100
+150
+200
+250
+300
+time (s)
+0
+50
+100
+150
+200
+250
+300
+response (counts)
+Explosive sample, MOX4: inverse first-order filter
+measured y = x * h
+compensated ̂x = y + τ dy/dt
+Gambar 2.4: Kompensasi dinamik. Kiri: model respons impuls orde satu dengan τ = 6 s. Kanan: respons
+MOX4 yang terukur dan hasil filter invers persamaan (2.5).
+Mengapa tidak dekonvolusi langsung lewat DFT?
+Secara prinsip C(ejω) = Y (ejω)/H(ejω). Namun |H| sangat kecil pada frekuensi tinggi,
+sehingga pembagian memperbesar derau tanpa batas. Filter invers persamaan (2.5) pada
+dasarnya melakukan hal yang sama, tetapi turunan SG membatasi penguatannya pada
+frekuensi tinggi. Bentuk yang lebih umum adalah dekonvolusi Wiener, yang dapat dijadikan
+tugas pengayaan.
+Latihan dan Tugas
+1. Buktikan bahwa kernel SG derajat p = 0 atau p = 1 identik dengan rerata bergerak.
+Mengapa p = 1 tidak menambah apa-apa untuk titik pusat?
+2. Implementasikan konvolusi via FFT (ifft(fft(x,L)*fft(h,L)) dengan L ≥N+M−1).
+Bandingkan waktu eksekusinya dengan dsp.convolve untuk M = 5, 51, 501 dan
+tentukan titik impas.
+3. Pada dataset explosives, perkirakan τ untuk setiap kanal MOX dari 50 sampel.
+Apakah τ dapat dijadikan fitur pembeda? Uji dengan k-NN.
+4. Ubah ambang deteksi awal paparan pada Gambar 2.2 menjadi 3× dan 6× MAD.
+Hitung jumlah deteksi benar dan palsu dengan memakai fakta bahwa siklus berulang
+setiap 80 sampel.
+10
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+3
+BAB
+DFT Lanjut: FFT, Jendela, PSD, dan STFT
+Tujuan Pembelajaran
+• Menurunkan dan mengimplementasikan DFT langsung, FFT radix-2 Cooley–Tukey,
+dan algoritma Goertzel.
+• Membedakan resolusi frekuensi dari kerapatan titik spektrum (zero padding), serta
+mengendalikan kebocoran spektral dengan jendela.
+• Menaksir rapat spektral daya dengan periodogram dan metode Welch, dan menganal-
+isis sinyal non-stasioner dengan STFT.
+• Memakai koefisien DFT sebagai fitur untuk klasifikasi.
+3.1
+DFT sebagai perkalian matriks
+DFT N titik dari x[n] didefinisikan sebagai
+X[k] =
+N−1
+X
+n=0
+x[n] W kn
+N ,
+WN = e−j2π/N,
+k = 0, . . . , N −1,
+(3.1)
+dengan invers x[n] = 1
+N
+P
+k X[k]W −kn
+N
+. Dalam bentuk matriks, X = Wx dengan Wkn = W kn
+N ,
+sehingga perhitungan langsung memerlukan N2 perkalian kompleks. Bin ke-k bersesuaian dengan
+frekuensi fk = kfs/N, sehingga resolusi frekuensi adalah
+∆f = fs
+N =
+1
+NTs
+=
+1
+Trekam
+.
+(3.2)
+Resolusi hanya ditentukan oleh lamanya perekaman. Rekaman pork berdurasi 120 s, jadi ∆f =
+1/120 Hz berapa pun banyaknya titik FFT yang dipakai.
+Implementasi Rust menghitung sudut twiddle dengan (kn mod N) terlebih dahulu. Trik kecil
+ini menjaga argumen fungsi trigonometri tetap kecil sehingga galat pembulatan tidak tumbuh
+untuk kn besar.
+3.2
+FFT radix-2 Cooley–Tukey
+Cooley dan Tukey menunjukkan bahwa untuk N = 2ν, DFT dapat dipecah menjadi dua DFT
+berukuran N/2 atas sampel berindeks genap dan ganjil [14]:
+X[k] =
+N/2−1
+X
+r=0
+x[2r] W rk
+N/2
+|
+{z
+}
+E[k]
++ W k
+N
+N/2−1
+X
+r=0
+x[2r + 1] W rk
+N/2
+|
+{z
+}
+O[k]
+.
+(3.3)
+Karena E dan O periodik dengan periode N/2 dan W k+N/2
+N
+= −W k
+N, diperoleh pasangan butterfly
+X[k] = E[k] + W k
+NO[k],
+X[k + N/2] = E[k] −W k
+NO[k].
+(3.4)
+11
+
+Bab 3. DFT Lanjut: FFT, Jendela, PSD, dan STFT
+Pemecahan diulang ν = log2 N kali, sehingga kompleksitasnya turun menjadi O(N log2 N). Versi
+iteratif mengurutkan ulang masukan dengan bit reversal terlebih dahulu, lalu menjalankan ν
+tahap butterfly di tempat (Algoritma 2).
+Algoritma 2: FFT radix-2 iteratif (decimation in time)
+Masukan: a[0..N −1] kompleks, N = 2ν (zero padding bila perlu)
+Keluaran: a berisi X[0..N −1]
+1 for i ←0 to N −1 do
+2
+j ←bitrevν(i); if j > i then tukar a[i], a[j];
+3 L ←2;
+4 while L ≤N do
+5
+wL ←e−j2π/L;
+6
+for s ←0 to N −1 langkah L do
+7
+w ←1;
+8
+for k ←0 to L/2 −1 do
+9
+t ←w a[s + k + L/2];
+u ←a[s + k];
+10
+a[s + k] ←u + t;
+a[s + k + L/2] ←u −t;
+w ←w wL;
+11
+L ←2L;
+Kode 3.1: Inti FFT di spectral.rs; tipe Complex ditulis sendiri di complex.rs.
+1 let bits = n.trailing_zeros();
+2 for i in 0..n {
+// 1) bit reversal
+3
+let j = i.reverse_bits() >> (usize::BITS - bits);
+4
+if j > i { a.swap(i, j); }
+5 }
+6 let mut size = 2;
+// 2) log2(N) stages
+7 while size <= n {
+8
+let half = size / 2;
+9
+let w_step = Complex::cis(-2.0 * PI / size as f64);
+10
+for start in (0..n).step_by(size) {
+11
+let mut w = Complex::ONE;
+12
+for k in 0..half {
+13
+let top = a[start + k];
+14
+let bot = a[start + k + half] * w;
+15
+a[start + k] = top + bot;
+16
+a[start + k + half] = top - bot;
+17
+w = w * w_step;
+18
+}
+19
+}
+20
+size *= 2;
+21 }
+Kode di berkas aslinya menghitung ulang w secara eksak setiap 16 langkah. Perkalian berulang
+w ←w wL mengakumulasi galat pembulatan; penyegaran berkala menjaga hasilnya tetap sama
+dengan NumPy sampai 10−12.
+3.2.1 Algoritma Goertzel
+Bila hanya beberapa bin yang dibutuhkan (misalnya frekuensi siklus paparan yang sudah diketahui),
+FFT terlalu boros. Goertzel menghitung satu bin dengan rekursi orde dua [15]:
+s[n] = x[n] + 2 cos
+2πk
+N
+
+s[n −1] −s[n −2],
+X[k] = s[N] −W k
+N s[N −1],
+(3.5)
+12
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+3.3. ZERO PADDING, KEBOCORAN, DAN JENDELA
+dengan x[N] = 0 (satu langkah tambahan). Biayanya O(N) per bin dan hanya membutuhkan
+satu koefisien real, sehingga populer di mikrokontroler.
+3.3 Zero padding, kebocoran, dan jendela
+Menambahkan nol sampai NFFT > N tidak menambah informasi. Yang terjadi hanyalah pencup-
+likan yang lebih rapat atas spektrum kontinu (DTFT) dari data berjendela persegi. Gambar 3.1
+(tengah) memperlihatkan hal ini: titik-titik FFT 64 titik terletak tepat di atas kurva FFT 1024
+titik.
+Memotong sinyal menjadi N sampel sama dengan mengalikannya dengan jendela persegi.
+Dalam domain frekuensi, perkalian menjadi konvolusi dengan spektrum jendela, sehingga en-
+ergi satu nada “bocor” ke bin lain melalui lobus samping. Harris menyusun katalog jendela
+beserta kompromi antara lebar lobus utama dan tinggi lobus samping [16]. Tiga jendela yang
+diimplementasikan dalam modul ini:
+wHann[n] = 0,5 −0,5 cos 2πn
+N−1,
+lobus samping ≈−31 dB,
+(3.6)
+wHamming[n] = 0,54 −0,46 cos 2πn
+N−1,
+≈−43 dB,
+(3.7)
+wBlackman[n] = 0,42 −0,5 cos 2πn
+N−1 + 0,08 cos 4πn
+N−1,
+≈−58 dB.
+(3.8)
+Panel kanan Gambar 3.1 memakai dua nada dengan N = 60: nada kuat di 0,1033fs (tidak tepat
+pada bin) dan nada lemah −50 dB di 0,31fs. Dengan jendela persegi, nada lemah tertutup lobus
+samping nada kuat. Dengan Hann atau Blackman, nada lemah itu tampak jelas.
+0
+10
+20
+30
+40
+50
+60
+n
+193.0
+193.5
+194.0
+194.5
+195.0
+195.5
+196.0
+196.5
+197.0
+Pork S000, MQ2 (N = 60)
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+normalised frequency f/fs
+0
+2
+4
+6
+8
+10
+12
+|X[k]|
+Zero padding
+NFFT=64
+NFFT=1024 (zero-padded)
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+normalised frequency f/fs
+−100
+−80
+−60
+−40
+−20
+0
+dB re max
+weak tone, -50 dB
+Window & leakage (N = 60, two tones)
+rect
+hann
+blackman
+Gambar 3.1: Kiri: satu rekaman pork (MQ2, N = 60) yang terkuantisasi kasar. Tengah: zero padding
+hanya memperhalus tampilan spektrum. Kanan: pengaruh jendela pada kebocoran spektral.
+3.4
+Rapat spektral daya: periodogram dan Welch
+Periodogram satu sisi untuk sinyal berjendela w adalah
+ˆP(fk) =
+ck
+fs
+P
+n w[n]2
+
+X
+n
+w[n] (x[n] −¯x) e−j2πkn/N
+2
+,
+ck =
+(
+1
+k = 0, N/2
+2
+lainnya
+(3.9)
+dengan satuan (satuan sinyal)2/Hz. Variansinya tidak mengecil walaupun N diperbesar. Welch
+memotong sinyal menjadi segmen-segmen yang saling tumpang tindih, menghitung periodogram
+berjendela pada tiap segmen, lalu merata-ratakannya [17]. Variansi turun kira-kira sebanding
+dengan jumlah segmen, dengan harga resolusi yang lebih kasar. Fungsi dsp.welch memberikan
+hasil yang sama dengan scipy.signal.welch untuk jendela yang sama (diuji di test_welch).
+SPS Lanjut – Pengolahan Sinyal E-Nose
+13
+
+Bab 3. DFT Lanjut: FFT, Jendela, PSD, dan STFT
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+frequency (Hz)
+10−1
+100
+101
+102
+103
+104
+PSD (units2/Hz)
+Welch PSD, first 300 s (baseline)
+G01
+G06
+G21
+0
+5
+10
+15
+20
+25
+30
+35
+40
+sample (s)
+134
+136
+138
+140
+142
+144
+146
+148
+G01 raw
+25% of consecutive samples repeat (hold)
+Gambar 3.2: Kiri: PSD Welch (segmen 128 sampel) tiga kanal kalibrasi pada 300 s pertama (baseline).
+Kanan: 40 sampel pertama G01 memperlihatkan nilai yang ditahan beberapa sampel.
+Temuan: jejak sample-and-hold pada data kalibrasi
+Sekitar 25 % pasangan sampel berurutan pada data kalibrasi bernilai identik (Gambar 3.2,
+kanan). Jika setiap nilai ditahan L sampel, sinyal yang tersimpan setara dengan sinyal asli
+yang dicuplik lebih jarang lalu dikonvolusi dengan kotak sepanjang L. Akibatnya spektrum-
+nya dikalikan | sin(πfL/fs)/(L sin(πf/fs))|, yang meredam frekuensi tinggi. Lantai derau
+yang tampak datar di atas 0,05 Hz bukan derau putih sensor, melainkan hasil kuantisasi
+ditambah penahanan. Pelajarannya: laju penyimpanan data tidak selalu sama dengan laju
+pembaruan sensor, dan spektrum adalah alat yang baik untuk memeriksanya.
+3.5
+STFT: spektrum yang berubah terhadap waktu
+Respons e-nose tidak stasioner: ada fase baseline, paparan, dan pemulihan. STFT menghitung
+DFT pada jendela geser,
+S[m, k] =
+L−1
+X
+n=0
+w[n] x[n + mR] e−j2πkn/L,
+(3.10)
+dengan panjang jendela L dan langkah R. Gambar 3.3 memakai L = 128 sampel (64 menit) dan
+tumpang tindih 87,5 % pada rekaman polymer array. Pita energi di sekitar 1,5 siklus/jam beserta
+harmoniknya menandai siklus paparan 40 menit, dan intensitasnya mengikuti besar paparan.
+5
+10
+15
+20
+25
+30
+time (h)
+0
+2
+4
+6
+8
+10
+12
+frequency (cycles/h)
+1.5 cycles/h = one exposure every 40 min
+STFT (128-sample Hann window, 87.5% overlap) of IDA1-S1
+20
+40
+60
+80
+100
+|S| (dB)
+Gambar 3.3: Magnitudo STFT sensor IDA1-S1 (polymer array).
+14
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+3.6. KOEFISIEN DFT SEBAGAI FITUR
+3.6
+Koefisien DFT sebagai fitur
+Magnitudo beberapa koefisien DFT pertama dari respons yang sudah dikoreksi baseline merangkum
+bentuk kurva naik-turun: koefisien k = 0 sebanding dengan luas di bawah kurva, sedangkan
+koefisien k kecil berikutnya menggambarkan kecepatan naik dan meluruh. Fitur seperti ini disebut
+deskriptor Fourier. Gambar 3.4 membandingkannya dengan empat fitur domain waktu (puncak,
+luas, kemiringan maksimum, nilai tunak) untuk tugas biner pada dataset explosives.
+0
+5
+10
+15
+20
+25
+30
+K (DFT bins kept per channel)
+54
+56
+58
+60
+62
+64
+66
+68
+5-fold accuracy (%)
+Explosive vs. non-explosive, k-NN (k = 5)
+first K DFT magnitudes / channel
+4 time-domain features / channel
+Gambar 3.4: Akurasi validasi silang 5 lipat (k-NN, k = 5) sebagai fungsi jumlah bin DFT K per kanal,
+dibandingkan dengan empat fitur domain waktu per kanal.
+Dengan K = 32 bin per kanal, akurasi mencapai 68,6 %, lebih tinggi daripada 60,7 % dari fitur
+waktu. Namun kedua angka ini jauh dari 100 % yang dilaporkan untuk model LSTM pada data
+yang sama [8]. Selisihnya mengingatkan bahwa fitur buatan tangan dengan klasifier sederhana
+adalah baseline, bukan batas atas; angka tersebut dilaporkan apa adanya agar mahasiswa terbiasa
+membandingkan secara jujur.
+Latihan dan Tugas
+1. Hitung jumlah perkalian kompleks DFT langsung dan FFT radix-2 untuk N = 512
+dan N = 4096. Bandingkan rasio teoretisnya dengan hasil benchmark di Tabel 6.3.
+2. Gunakan dsp.goertzel untuk melacak amplitudo bin 1,5 siklus/jam pada jendela
+geser 160 sampel di rekaman polymer array. Bandingkan dengan baris yang sesuai
+dari STFT.
+3. Pada dataset NH3/H2, hitung PSD Welch tiap kanal untuk campuran dengan kon-
+sentrasi total terendah dan tertinggi. Apakah lebar pita sinyal bergantung pada
+konsentrasi? Jelaskan secara fisis.
+4. Ulangi eksperimen Gambar 3.4 dengan jendela Hann sebelum FFT. Apakah akurasinya
+berubah? Mengapa?
+SPS Lanjut – Pengolahan Sinyal E-Nose
+15
+
+4
+BAB
+Filter Digital Lanjut: Perancangan dan Perangkat
+Lunak Filter
+Tujuan Pembelajaran
+• Merancang filter FIR dengan metode jendela dan filter IIR Butterworth dengan
+transformasi bilinear berprewarping, dari prinsip pertama.
+• Mengimplementasikan persamaan beda bentuk langsung II tertransposisi, termasuk
+kondisi awal tunak.
+• Menganalisis respons magnitudo, fasa, dan group delay, serta memahami mengapa
+filtfilt menghasilkan fasa nol.
+• Memilih antara filter linear dan non-linear (median, Hampel) berdasarkan jenis
+gangguan, lalu menyusun perangkat lunak filter yang teruji.
+4.1
+Persamaan beda dan dua keluarga filter
+Filter digital kausal orde P dinyatakan oleh persamaan beda
+P
+X
+k=0
+ak y[n −k] =
+Q
+X
+k=0
+bk x[n −k]
+⇐⇒
+H(z) =
+P
+k bkz−k
+P
+k akz−k .
+(4.1)
+Bila ak = 0 untuk k ≥1, filter tersebut FIR: respons impulsnya sama dengan bk, selalu stabil,
+dan dapat dibuat berfasa linear dengan koefisien simetris. Bila ada umpan balik, filter tersebut
+IIR: orde yang dibutuhkan untuk transisi tajam jauh lebih kecil, tetapi fasanya non-linear dan
+kestabilan harus dijaga (semua kutub di dalam lingkaran satuan).
+4.2
+FIR dengan metode jendela
+Filter lolos-rendah ideal dengan frekuensi potong fc mempunyai respons impuls tak berhingga
+hd[n] = 2fc
+fs
+sinc
+2fc
+fs
+ n −M
+2
+
+,
+sinc(u) = sin πu
+πu
+.
+(4.2)
+Metode jendela memotongnya menjadi M + 1 koefisien dan mengalikannya dengan jendela w[n]
+(Hamming secara bawaan): h[n] = hd[n] w[n]. Pemotongan tanpa jendela menimbulkan riak Gibbs
+sekitar 9 %; jendela Hamming menekan lobus samping sampai sekitar −53 dB dengan harga pita
+transisi kira-kira 3,3fs/M. Varian lain diperoleh dengan kombinasi sederhana:
+• lolos-tinggi: hHP = δ[n −M/2] −hLP (inversi spektral, M harus genap);
+• lolos-pita: hBP = hLP,f2 −hLP,f1;
+• penolak-pita: δ[n −M/2] −hBP.
+16
+
+4.3. IIR BUTTERWORTH DENGAN TRANSFORMASI BILINEAR
+Setelah dikali jendela, koefisien dinormalisasi agar penguatan bernilai 1 pada DC (LP), pada
+Nyquist (HP), atau pada pusat pita (BP). Hasil fungsi dsp.fir_design identik dengan fungsi
+scipy.signal.firwin sampai presisi mesin.
+4.3
+IIR Butterworth dengan transformasi bilinear
+Filter Butterworth analog orde N mempunyai respons magnitudo yang paling datar di pita lolos,
+|Ha(jΩ)|2 =
+1
+1 + (Ω/Ωc)2N ,
+(4.3)
+dengan kutub-kutub di setengah kiri bidang-s yang terletak pada lingkaran berjari-jari Ωc:
+sk = Ωc e jπ(2k+N−1)/(2N),
+k = 1, . . . , N.
+(4.4)
+Transformasi bilinear s = 2
+T
+z−1
+z+1 memetakan sumbu jΩke lingkaran satuan secara satu-satu, tetapi
+tidak linear: Ω= 2
+T tan(ω/2). Agar frekuensi potong digital tepat di ωc = 2πfc/fs, frekuensi
+analog dipra-distorsi (prewarping):
+Ωc = 2
+T tan ωc
+2 .
+(4.5)
+Setiap kutub analog dipetakan menjadi zk = 2/T+sk
+2/T−sk , sedangkan N nol di tak berhingga menjadi
+nol di z = −1. Untuk lolos-tinggi, kutub prototipe diganti Ωc/sk dan nol diletakkan di s = 0
+(menjadi z = +1). Koefisien b dan a diperoleh dengan mengalikan faktor-faktor (1 −zkz−1), dan
+penguatan disesuaikan sehingga |H(ej0)| = 1.
+Kode 4.1: Perancangan Butterworth di filters.rs (dipersingkat)
+1 let wc = k2 * (PI * fc / 2.0).tan();
+// prewarp
+2 let proto: Vec<Complex> = (1..=order).map(|k|
+3
+Complex::cis(PI * (2*k + order - 1) as f64 / (2*order) as f64)).collect();
+4 let p: Vec<Complex> = proto.iter().map(|q| q.scale(wc)).collect();
+// low-pass
+5 let pd: Vec<Complex> = p.iter().map(|&pp| (fs2 + pp) / (fs2 - pp)).collect();
+6 let zd = vec![Complex::from(-1.0); order];
+// zeros at z = -1
+7 let den = p.iter().fold(Complex::ONE, |acc, &pp| acc * (fs2 - pp));
+8 let kd = wc.powi(order as i32) * (Complex::ONE / den).re;
+9 let b = poly_from_roots(&zd).iter().map(|c| c.re * kd).collect();
+10 let a = poly_from_roots(&pd).iter().map(|c| c.re).collect();
+Koefisien hasil Python maupun Rust diuji identik dengan scipy.signal.butter untuk orde 1,
+2, 4, dan 5, baik lolos-rendah maupun lolos-tinggi.
+4.4
+Implementasi: bentuk langsung II tertransposisi
+Persamaan (4.1) dapat dihitung dengan berbagai struktur. Bentuk langsung II tertransposisi
+(DF-II-T) hanya membutuhkan P variabel keadaan z1, . . . , zP dan relatif baik secara numerik:
+y[n] = b0x[n] + z1[n −1],
+(4.6)
+zi[n] = bix[n] + zi+1[n −1] −aiy[n],
+i = 1, . . . , P −1,
+(4.7)
+zP [n] = bP x[n] −aP y[n].
+(4.8)
+SPS Lanjut – Pengolahan Sinyal E-Nose
+17
+
+Bab 4. Filter Digital Lanjut: Perancangan dan Perangkat Lunak Filter
+Kode 4.2: Python: dsp.lfilter
+1 for i, xi in enumerate(x):
+2
+yi = b[0]*xi + z[0]
+3
+for k in range(1, n - 1):
+4
+z[k-1] = b[k]*xi + z[k] - a[k]*yi
+5
+z[n-2] = b[n-1]*xi - a[n-1]*yi
+6
+y[i] = yi
+Kode 4.3: Rust: filters::lfilter_state
+1 for &xi in x {
+2
+let yi = b[0]*xi + z[0];
+3
+for k in 1..n - 1 {
+4
+z[k-1] = b[k]*xi + z[k] - a[k]*yi;
+5
+}
+6
+z[n-2] = b[n-1]*xi - a[n-1]*yi;
+7
+y.push(yi);
+8 }
+Kedua potongan kode itu tampak hampir sama, tetapi kinerjanya tidak. Pada Python, setiap
+iterasi dijalankan oleh interpreter; pada Rust, loop dikompilasi menjadi instruksi mesin. Untuk
+IIR orde 4 dengan N = 4096, versi Rust sekitar 27 kali lebih cepat (Tabel 6.3). Persamaan rekursif
+tidak dapat divektorkan begitu saja dengan NumPy, dan inilah alasan utama sebuah backend
+kompilasi seperti Rust berguna.
+4.5
+Magnitudo, fasa, dan group delay
+Group delay τg(ω) = −d∠H(ejω)/dω menyatakan berapa sampel komponen di sekitar frekuensi
+ω tertunda. FIR simetris panjang M + 1 mempunyai τg = M/2 yang konstan, sehingga bentuk
+sinyal terjaga dan hanya bergeser. Butterworth mempunyai τg yang memuncak di dekat fc, dan
+puncaknya makin tinggi untuk orde yang lebih besar (Gambar 4.1).
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+frequency (Hz, fs = 1 Hz)
+−80
+−60
+−40
+−20
+0
+|H| (dB)
+Magnitude response, fc = 0.05 Hz
+Moving average (M=21)
+FIR window, Hamming (41 taps)
+Butterworth IIR, order 2
+Butterworth IIR, order 6
+0.00
+0.02
+0.04
+0.06
+0.08
+0.10
+0.12
+0.14
+frequency (Hz)
+0
+5
+10
+15
+20
+25
+30
+35
+40
+group delay (samples)
+Group delay
+Gambar 4.1: Empat filter lolos-rendah dengan fc = 0,05 Hz pada fs = 1 Hz. Kiri: magnitudo. Kanan:
+group delay (tidak digambar di dekat nol respons, tempat fasa tidak terdefinisi). MA dan
+FIR berfasa linear (delay konstan 10 dan 20 sampel); Butterworth orde 6 paling tajam
+tetapi delaynya paling tidak rata.
+4.5.1 Filter fasa nol: filtfilt
+Untuk data yang sudah direkam, kausalitas tidak wajib. Memfilter maju lalu memfilter hasilnya
+mundur menghasilkan respons |H(ejω)|2 dengan fasa nol: tidak ada pergeseran waktu, dan
+redamannya dua kali lipat dalam dB. Dua detail menentukan kualitas di tepi sinyal:
+1. sinyal diperpanjang secara simetris ganjil sepanjang 3 max(|a|, |b|) sampel di kedua sisi;
+2. keadaan awal filter diatur ke nilai tunak untuk masukan tangga, z0 = x[0] zss dengan
+(I −A⊤)zss = b1: −a1:b0, sehingga tidak ada transien awal [18].
+Fungsi lfilter_zi menyelesaikan sistem linear tersebut; di Rust dengan eliminasi Gauss buatan
+sendiri. Hasil filtfilt kedua bahasa identik dengan SciPy.
+18
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+4.6. FILTER NON-LINEAR UNTUK GANGGUAN IMPULSIF
+0
+50
+100
+150
+200
+250
+300
+time (s)
+0
+50
+100
+150
+200
+250
+300
+350
+counts
+Phase matters: causal filtering moves the peak by -9 s
+raw MOX4
+lfilter (causal, Butterworth 4, fc=0.03 Hz)
+filtfilt (zero phase)
+Gambar 4.2: Respons MOX4 satu sampel explosives yang difilter dengan Butterworth orde 4 (fc = 0,03
+Hz). Filter kausal menggeser puncak 9 s ke belakang dan meninggikan ekor; filtfilt tidak
+menggeser.
+Temuan: fitur waktu sensitif terhadap fasa
+Pada Gambar 4.2, waktu puncak bergeser 9 s ketika dipakai filter kausal.
+Jika fitur
+“waktu ke puncak” atau “kemiringan maksimum” dihitung setelah filter seperti ini, nilainya
+bergantung pada pilihan filter, bukan pada kimia sampel. Untuk analisis luring gunakan
+filtfilt; untuk sistem waktu nyata gunakan FIR simetris dan kompensasikan delay M/2.
+4.6
+Filter non-linear untuk gangguan impulsif
+Filter linear menyebarkan energi spike ke sampel-sampel tetangganya; filter tidak bisa membedakan
+spike dari bagian sinyal yang sah. Filter median mengganti setiap sampel dengan median dalam
+jendela k sampel. Spike tunggal hilang sepenuhnya selama lebarnya kurang dari k/2, dan tepi
+tangga dipertahankan.
+Filter Hampel lebih konservatif: sampel hanya diganti jika menyimpang lebih dari nσ kali
+taksiran simpangan baku yang tahan pencilan,
+|x[n] −medn| > nσ · 1,4826 · MADn,
+(4.9)
+dengan faktor 1,4826 membuat MAD konsisten dengan simpangan baku untuk data Gaussian [19].
+Sampel yang tidak menyimpang dibiarkan utuh, sehingga detail sinyal tidak ikut dihaluskan.
+50
+100
+150
+200
+250
+time (s)
+200
+400
+600
+800
+1000
+1200
+G31 output
+Moving average M=9
+50
+100
+150
+200
+250
+time (s)
+Median k=7
+50
+100
+150
+200
+250
+time (s)
+Hampel k=9, 3σ
+Calibration record 20220419-siqingfunan-100ppm-1, channel G31: 5 impulsive dropout samples
+Gambar 4.3: Potongan 240 s dari rekaman kalibrasi yang memuat dropout impulsif. MA menyebarkan
+spike menjadi lekukan; median menghapusnya; Hampel gagal menghapus spike yang men-
+empel pada tepi langkah besar.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+19
+
+Bab 4. Filter Digital Lanjut: Perancangan dan Perangkat Lunak Filter
+Temuan: kapan Hampel gagal
+Pada Gambar 4.3, dropout di detik ke-123 terjadi tepat setelah sinyal turun tajam sekitar
+400 count. Di jendela tersebut separuh sampel berada di atas dan separuh di bawah langkah,
+sehingga MAD membengkak dan ambang Hampel menjadi sangat longgar. Spike pun lolos.
+Filter median tidak bergantung pada ambang sehingga tetap berhasil. Pelajaran: filter
+yang “hanya mengoreksi pencilan” mengandalkan taksiran sebaran lokal, dan taksiran itu
+rusak justru di dekat perubahan mendadak.
+4.7
+Koreksi drift dengan filter lolos-tinggi
+Rekaman beef berlangsung 37 jam pada suhu dan kelembapan yang tidak sepenuhnya terkendali.
+Komponen frekuensi sangat rendah merupakan campuran tren pembusukan yang dicari dan
+drift lingkungan. Gambar 4.4 memisahkan komponen di bawah 1/(6 jam) dengan Butterworth
+lolos-tinggi orde 2 secara fasa nol.
+12
+14
+16
+18
+20
+22
+a.u.
+raw MQ3
+low-frequency component (drift + spoilage trend)
+0
+500
+1000
+1500
+2000
+time (min)
+−2
+−1
+0
+1
+a.u.
+High-pass Butterworth (order 2, fc = 1/6 h), zero phase
+Gambar 4.4: Pemisahan komponen lambat dan cepat pada kanal MQ3 rekaman tenderloin.
+Hati-hati membuang informasi
+Filter lolos-tinggi tidak dapat membedakan drift dari tren kimia yang sama lambatnya. Pada
+data pembusukan, tren itu justru informasinya. Koreksi drift yang benar memerlukan acuan
+independen, misalnya pengukuran gas kalibrasi berkala seperti pada dataset calibration
+(Bab 5), atau model regresi terhadap suhu dan kelembapan.
+4.8
+Panduan memilih filter
+Latihan dan Tugas
+1. Turunkan koefisien Butterworth orde 1 lolos-rendah secara analitik melalui transfor-
+masi bilinear. Bandingkan dengan keluaran dsp.butter(1, fc, fs).
+2. Rancang FIR lolos-pita yang meloloskan 1–2 siklus/jam untuk data polymer array
+(Ts = 30 s). Berapa jumlah tap minimum agar redaman pada 0,5 siklus/jam paling
+sedikit 40 dB?
+3. Ubah filter Hampel sehingga MAD dihitung dari selisih orde satu, bukan dari sinyal
+20
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+4.8. PANDUAN MEMILIH FILTER
+Tabel 4.1: Ringkasan pemilihan filter untuk sinyal e-nose.
+Gangguan
+Filter yang disarankan
+Hindari / perhatikan
+Derau lebar pita
+SG atau Gaussian; FIR Hamming
+dengan filtfilt
+MA panjang mengaburkan tepi
+Derau dengan fitur waktu
+filtfilt (luring), FIR simetris + ko-
+reksi M/2 (daring)
+IIR kausal menggeser puncak
+Spike tunggal/pendek
+Median k ≥2× lebar spike + 1
+Filter linear apa pun
+Pencilan jarang pada sinyal halus
+Hampel
+Gagal di dekat langkah besar
+Saturasi panjang
+Tandai tidak valid; buang atau
+interpolasi
+Filtering
+Drift lambat
+HP/detrend
+hanya
+bila
+tren
+bukan informasi
+Membuang tren kimia
+Kuantisasi kasar
+SG/Gaussian, atau fitur integral
+(luas)
+Turunan beda hingga
+itu sendiri. Apakah spike pada Gambar 4.3 kini terhapus?
+4. Tunjukkan secara numerik bahwa filtfilt dengan zi nol menghasilkan transien di awal
+sinyal, sedangkan dengan lfilter_zi tidak.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+21
+
+5
+BAB
+Dari Sinyal ke Keputusan
+Tujuan Pembelajaran
+• Menyusun vektor fitur dari sinyal yang sudah difilter dan dikoreksi baseline.
+• Memvisualisasikan struktur data dengan PCA dan mengevaluasi klasifier k-NN dan
+LDA dengan validasi silang yang benar.
+• Mengenali kebocoran informasi dalam validasi dan efek drift antar-batch, serta men-
+gukurnya dengan koefisien silhouette.
+• Membangun model regresi konsentrasi dari fitur sinyal.
+5.1
+Fitur respons
+Untuk setiap kanal, fungsi dsp.response_features menghitung fitur yang lazim dalam literatur
+e-nose [3, 4]: puncak max |y| dan waktunya, nilai tunak (rerata 10 % sampel terakhir), luas
+R y dt
+(aturan trapesium), kemiringan maksimum dan minimum (np.gradient), waktu naik 10–90 %,
+energi P y2, dan pusat massa spektrum. Untuk C kanal, vektor fiturnya berdimensi C × F. Pada
+eksperimen di bab ini dipakai lima fitur per kanal: rerata, perubahan maksimum dan minimum
+terhadap baseline, luas, dan kemiringan maksimum.
+Seluruh fitur dinormalisasi (z-score) di dalam pipeline scikit-learn, sehingga parameter normal-
+isasi dihitung hanya dari data latih pada setiap lipatan validasi silang.
+5.2
+PCA: melihat sebelum mengklasifikasi
+PCA memproyeksikan data ke arah-arah variansi terbesar, yaitu vektor eigen matriks kovarians.
+Proyeksi dua dimensi tidak menjamin keterpisahan kelas, tetapi berguna untuk memeriksa apakah
+ada struktur, pencilan, atau efek batch.
+5.3
+Hasil klasifikasi dan regresi
+Tabel 5.1 merangkum hasil pada lima dataset. Semua angka adalah rerata ± simpangan baku
+validasi silang 5 lipat berstrata, kecuali bila disebutkan lain.
+Beberapa pelajaran dapat ditarik dari tabel tersebut.
+Filter tidak selalu menaikkan akurasi k-NN.
+Pada pork, SG sedikit menurunkan akurasi
+k-NN (83,6 menjadi 81,9 %) walaupun menaikkan LDA sampai 89,0 %. Kuantisasi kasar membuat
+sebagian informasi tersimpan dalam pola tangga kecil yang ikut dihaluskan. Pengaruh filter harus
+diukur, bukan diasumsikan.
+22
+
+5.3. HASIL KLASIFIKASI DAN REGRESI
+−6
+−4
+−2
+0
+2
+4
+6
+8
+PC1 (18%)
+−10.0
+−7.5
+−5.0
+−2.5
+0.0
+2.5
+5.0
+7.5
+10.0
+PC2 (12%)
+Raw features
+−6
+−4
+−2
+0
+2
+4
+6
+8
+PC1 (19%)
+−5
+0
+5
+10
+15
+20
+PC2 (12%)
+Savitzky-Golay filtered
+mixture
+S000
+S010
+S025
+S050
+S075
+S090
+S100
+Gambar 5.1: PCA fitur dataset pork (420 rekaman, 7 komposisi). Kiri: fitur dari sinyal mentah. Kanan:
+fitur setelah filter Savitzky–Golay. S010 dan S090 membentuk klaster yang jelas; komposisi
+lain bertumpang tindih di dua komponen utama.
+Tabel 5.1: Hasil klasifikasi (akurasi, %) dan regresi. Pra-pemrosesan dan fitur dijelaskan di teks.
+Dataset / tugas
+Pra-pemrosesan →model
+k-NN
+LDA
+Pork, 7 komposisi
+tanpa filter
+83,6 ± 6,7
+–
+Savitzky–Golay (11, 2)
+81,9 ± 4,4
+89,0 ± 2,0
+Explosives, biner
+SG, 4 fitur waktu/kanal
+60,7 ± 4,8
+59,5 ± 3,4
+32 bin DFT/kanal
+68,6
+–
+Calibration, 14 bahan (batch 1)
+tanpa filter
+80,7 ± 5,2
+–
+Hampel + SG
+81,7 ± 6,0
+98,6 ± 1,2
+latih batch 1, uji batch 2
+–
+7,6
+Beef, kualitas 4 kelas
+MA 15 menit, lipatan acak
+97,5 ± 0,4
+79,2 ± 1,4
+MA 15 menit, leave-one-cut-out
+68,6 ± 16,0
+75,9 ± 8,0
+NH3/H2, regresi ppm
+SG (21, 2), log-puncak + luas →ridge, LOO
+R2 = 0,993 / 0,993
+RMSE 8,5 / 8,7 ppm
+Pilihan model lebih menentukan daripada filter.
+Pada data kalibrasi, Hampel+SG hanya
+menambah sekitar satu poin bagi k-NN, tetapi LDA mencapai 98,6 %. LDA mencari proyeksi
+yang memaksimalkan rasio variansi antar-kelas terhadap dalam-kelas, sedangkan k-NN dengan
+195 dimensi menderita curse of dimensionality.
+Temuan: kebocoran informasi pada data deret waktu
+Akurasi 97,5 % pada beef dengan lipatan acak menyesatkan. Sampel per menit dari potongan
+daging yang sama sangat berkorelasi, sehingga hampir setiap sampel uji mempunyai “saudara
+kembar” beberapa menit di data latih. Ketika seluruh potongan daging dikeluarkan dari
+data latih (leave-one-cut-out), akurasi k-NN turun ke 68,6 % dengan sebaran besar antar-
+potongan. Angka inilah yang lebih jujur memperkirakan kinerja pada daging yang belum
+pernah dilihat. Aturan praktis: lipatan validasi harus memisahkan unit eksperimen, bukan
+sampel.
+Regresi campuran.
+Dataset NH3/H2 hanya mempunyai satu pulsa per campuran, sehingga
+klasifikasi jendela waktu tidak bermakna: jendela baseline semua kelas tampak sama. Masalah ini
+lebih tepat dirumuskan sebagai regresi dua keluaran. Dengan fitur logaritma puncak (respons
+kemoresistor umumnya mengikuti hukum pangkat terhadap konsentrasi) dan luas di bawah kurva,
+SPS Lanjut – Pengolahan Sinyal E-Nose
+23
+
+Bab 5. Dari Sinyal ke Keputusan
+0
+50
+100
+150
+200
+250
+300
+350
+true concentration (ppm)
+0
+50
+100
+150
+200
+250
+300
+350
+predicted (ppm)
+NH3/H2 mixtures: ridge regression, leave-one-out
+NH3 (R2=0.99)
+H2 (R2=0.99)
+Gambar 5.2: Regresi konsentrasi NH3 dan H2 dari 35 campuran dengan ridge regression, validasi leave-
+one-out.
+ridge regression memberikan R2 ≈0,99 untuk kedua gas (Gambar 5.2). Dengan hanya 35 titik,
+hasil ini perlu dikonfirmasi pada data independen.
+5.4 Drift antar-batch dan koefisien silhouette
+Model kalibrasi yang mencapai 98,6 % pada batch Desember 2021 hanya memberikan 7,6 % ketika
+diuji pada batch April 2022, sedikit di atas tebakan acak (1/14 ≈7,1 %). Penurunan seburuk itu
+adalah gejala klasik drift sensor gas: respons terhadap bahan kimia yang sama bergeser seiring
+waktu karena penuaan, keracunan permukaan, dan perubahan lingkungan [20].
+Wu dkk. memakai koefisien silhouette untuk mengukur seberapa jauh dua batch dari bahan
+kimia yang sama terpisah [11]. Untuk sampel i, dengan a(i) jarak rata-rata ke sampel sekelompok
+dan b(i) jarak rata-rata ke kelompok lain terdekat,
+s(i) =
+b(i) −a(i)
+max{a(i), b(i)} ∈[−1, 1].
+(5.1)
+Rerata s mendekati 1 berarti kelompok terpisah jelas, sedangkan nilai sekitar 0 berarti bertumpang
+tindih [21]. Di sini “kelompok” adalah batch: silhouette tinggi berarti drift besar.
+Tetrakloroetilena (0,48), etil asetat (0,43), dan formaldehida (0,37) paling terdampak drift,
+sedangkan tetrahidrofuran (0,03) dan etanol (0,04) hampir tidak berpindah. Bahan kimia yang
+stabil seperti ini merupakan kandidat gas kalibrasi: responsnya dapat dipakai sebagai acuan untuk
+mengoreksi pergeseran sensor. Kesimpulan ini sejalan dengan seleksi bahan kalibrasi dalam artikel
+aslinya, yang memasukkan tetrahidrofuran dan etanol (alcohol) dalam enam bahan terpilih [11].
+Mengapa pengolahan sinyal saja tidak cukup untuk drift
+Filter lolos-tinggi menghilangkan drift di dalam satu rekaman, tetapi tidak dapat mengoreksi
+perubahan sensitivitas di antara rekaman yang dibuat berbulan-bulan terpisah. Untuk itu
+dibutuhkan informasi tambahan: gas acuan yang diukur ulang secara berkala, atau metode
+adaptasi domain yang memetakan ruang fitur batch baru ke batch lama.
+24
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+5.4. DRIFT ANTAR-BATCH DAN KOEFISIEN SILHOUETTE
+−4
+−3
+−2
+−1
+0
+1
+2
+3
+4
+PC1
+−8
+−6
+−4
+−2
+0
+2
+4
+6
+8
+PC2
+Batch Dec-2021 (o) vs Apr-2022 (^)
+acetaldehyde
+acetic acid
+acetone
+ammonia
+benzene
+ethanol
+ethyl acetate
+formaldehyde
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+silhouette between batches
+tetrahydrofuran
+ethanol
+ammonia
+acetaldehyde
+isopropanol
+n-hexane
+acetone
+benzene
+acetic acid
+n-butylamine
+toluene
+formaldehyde
+ethyl acetate
+tetrachloroethylene
+Drift per chemical (high = large drift)
+Gambar 5.3: Kiri: PCA fitur kalibrasi untuk delapan bahan kimia, batch Desember 2021 (lingkaran)
+dan April 2022 (segitiga); delapan pencilan akibat saturasi sensor berada di luar tampilan.
+Kanan: silhouette antar-batch per bahan kimia.
+Latihan dan Tugas
+1. Ulangi eksperimen pork dengan lipatan yang dikelompokkan berdasarkan nomor
+ulangan. Apakah akurasinya berubah? Apa artinya bagi desain eksperimen e-nose?
+2. Implementasikan koreksi drift berbasis gas acuan: untuk setiap kanal, skalakan fitur
+batch 2 dengan rasio rerata tetrahidrofuran batch 1 terhadap batch 2. Ukur kembali
+akurasi lintas batch.
+3. Pada dataset OB (modulasi termal bertingkat), perlakukan 15 tegangan pemanas
+sebagai “sumbu waktu”. Hitung turunan SG terhadap tegangan untuk tiap sensor dan
+bandingkan akurasi LDA dengan fitur mentah 450 dimensi (validasi silang berstrata,
+9 ulangan per bau).
+4. Pada dataset polymer array, segmentasikan rekaman menjadi siklus 80 sampel, lalu
+bangun regresi logaritma konsentrasi dari puncak ∆R/R0 sensor-sensor terbaik.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+25
+
+6
+BAB
+Arsitektur Perangkat Lunak: Backend Python &
+Rust dengan GUI Qt
+Tujuan Pembelajaran
+• Memahami arsitektur E-Nose Signal Lab: satu antarmuka QML, dua backend.
+• Menghubungkan kode Rust ke Python dengan PyO3 dan ke Qt dengan cxx-qt.
+• Menjamin kesetaraan numerik antar-bahasa dengan uji otomatis, dan menafsirkan
+hasil benchmark secara benar.
+6.1
+Gambaran arsitektur
+Perangkat lunak disusun berlapis (Gambar 6.1). Lapisan inti adalah dua implementasi algo-
+ritma yang sejajar: enose_sps.dsp (NumPy) dan crate enose-dsp (Rust murni, tanpa dependensi
+numerik). Di atasnya, pipeline merangkai baseline, filter, spektrum, dan fitur menjadi satu
+panggilan dengan parameter yang sama di kedua bahasa. Lapisan antarmuka adalah satu berkas
+qml/Main.qml yang mengharapkan sebuah objek bernama Backend dari modul QML com.its.enose
+1.0. Python (PySide6) dan Rust (cxx-qt) masing-masing mendaftarkan kelas dengan nama,
+properti, dan metode yang sama.
+qml/Main.qml + Plot.qml
+import com.its.enose 1.0
+Backend { id:
+backend }
+python/gui/app.py
+PySide6 @QmlElement class Backend
+rust/enose-gui
+cxx-qt #[qml_element] Backend
+enose_sps.pipeline / backend
+engine = python | rust
+enose_dsp::pipeline::run
+enose_sps.dsp (NumPy)
+enose-dsp: conv, spectral, filters,
+features, linalg, io (Rust murni)
+PyO3
+import enose_dsp
+CSV terpadu (sample_data/)
+←export_unified.py
+←loaders.py (8 format asli)
+Gambar 6.1: Arsitektur E-Nose Signal Lab. Panah putus-putus: aliran data; PyO3 memungkinkan GUI
+Python memakai inti Rust.
+26
+
+6.2. MENJEMBATANI RUST KE PYTHON DENGAN PYO3
+Tabel 6.1: Padanan modul Python dan Rust.
+Python (enose_sps.dsp)
+Rust (enose_dsp)
+Isi
+convolve, savgol_*, xcorr
+conv.rs
+Materi 1: konvolusi, kernel, SG,
+korelasi
+dft, fft, window, welch
+spectral.rs, complex.rs
+Materi 2: DFT, FFT radix-2,
+jendela, PSD
+fir_design, butter, lfilter, filtfilt
+filters.rs, linalg.rs
+Materi 3: desain dan implemen-
+tasi filter
+median_filter, hampel
+filters.rs
+Filter non-linear
+baseline_correct, response_features
+features.rs
+Khusus e-nose
+pipeline.run
+pipeline.rs
+Rantai lengkap untuk GUI
+loaders.py
+io.rs
+Pembacaan data (8 format /
+CSV terpadu)
+6.2
+Menjembatani Rust ke Python dengan PyO3
+PyO3 mengubah fungsi Rust biasa menjadi fungsi Python. Atribut #[pyfunction] membuat
+pembungkus, dan konversi Vec<f64> ↔list/array terjadi otomatis. Kesalahan Rust (Err(String))
+dipetakan menjadi ValueError.
+Kode 6.1: Binding PyO3 di rust/enose-dsp/src/python.rs (potongan)
+1 #[pyfunction]
+2 #[pyo3(signature = (order, cutoff, fs = 1.0, kind = "lowpass"))]
+3 fn butter(order: usize, cutoff: f64, fs: f64, kind: &str) -> PyResult<(Vec<f64>, Vec<f64>)> {
+4
+filters::butter(order, cutoff, fs, kind).map_err(err)
+5 }
+6
+7 #[pymodule]
+8 fn enose_dsp(m: &Bound<’_, PyModule>) -> PyResult<()> {
+9
+m.add_function(wrap_pyfunction!(butter, m)?)?;
+10
+m.add_function(wrap_pyfunction!(filtfilt, m)?)?;
+11
+m.add_function(wrap_pyfunction!(run_pipeline, m)?)?;
+12
+// ... 13 fungsi lainnya
+13
+Ok(())
+14 }
+Modul dibangun dengan maturin build –release -F python dan dipasang sebagai paket wheel.
+Lapisan enose_sps.backend menyediakan kelas PythonBackend dan RustBackend dengan antarmuka
+identik, sehingga kode pemanggil cukup mengganti satu argumen: get_backend("rust").
+6.3
+Antarmuka QML bersama
+Qt Quick memisahkan tampilan (QML, deklaratif) dari logika (objek C++/Python/Rust).
+Main.qml hanya bergantung pada kontrak berikut:
+Plot digambar oleh komponen Plot.qml di atas Canvas JavaScript, tanpa QtCharts, agar
+dependensinya minimal dan tampilannya sama di kedua aplikasi. Parameter filter dikirim ulang
+ke backend setiap kali kontrol berubah, dengan debounce 80 ms agar penggeser tidak memicu
+perhitungan berlebihan.
+Kode 6.2: Potongan Main.qml: satu baris membuat objek backend, apa pun bahasanya
+1 import com.its.enose 1.0
+2 ApplicationWindow {
+3
+Backend { id: backend }
+SPS Lanjut – Pengolahan Sinyal E-Nose
+27
+
+Bab 6. Arsitektur Perangkat Lunak: Backend Python & Rust dengan GUI Qt
+Tabel 6.2: Kontrak objek Backend yang harus dipenuhi kedua bahasa.
+Nama
+Jenis
+Fungsi
+status, fileName, featureText
+properti string
+teks status, nama berkas, tabel fitur
+backendName, engines
+properti
+identitas backend dan daftar mesin kom-
+putasi
+channels, fs
+properti
+nama kanal dan frekuensi cuplik berkas ak-
+tif
+timeAxis, rawData, filtData
+list<real>
+data plot domain waktu
+specF, specX, specY
+list<real>
+spektrum sebelum/sesudah filter
+respF, respDb
+list<real>
+respons magnitudo filter
+openFile(url)
+metode →bool
+membaca CSV terpadu
+process(ch, baseline, filter,
+size, cutoff, order, sigma,
+zeroPhase, win)
+metode
+menjalankan pipeline
+setEngine, initialFile,
+screenshotPath
+metode
+utilitas
+4
+Timer { id: debounce; interval: 80
+5
+onTriggered: backend.process(chanBox.currentIndex, baseBox.currentText,
+6
+win.fkey, sizeBox.value, cutSlider.value, orderBox.value,
+7
+sigmaSlider.value, phaseBox.checked, winBox.currentText) }
+8
+Plot { xs: backend.timeAxis; ys1: backend.rawData; ys2: backend.filtData }
+9 }
+6.3.1 Backend Python (PySide6)
+Kode 6.3: Pendaftaran kelas QML di python/gui/app.py
+1 QML_IMPORT_NAME = "com.its.enose"
+2 QML_IMPORT_MAJOR_VERSION = 1
+3
+4 @QmlElement
+5 class Backend(QObject):
+6
+dataChanged = Signal()
+7
+8
+@Property("QVariantList", notify=dataChanged)
+9
+def filtData(self):
+10
+return self._arr["filt"]
+11
+12
+@Slot(int, str, str, int, float, int, float, bool, str)
+13
+def process(self, ch, baseline, filt, size, cutoff, order, sigma, zp, win):
+14
+out = pipeline.run(self._X[:, ch], self._fs, baseline, 10, filt, size,
+15
+cutoff, order, sigma, zp, win, backend=self._engine)
+16
+...
+17
+self.dataChanged.emit()
+Backend Python menawarkan dua mesin di kotak Engine: Python (NumPy) dan Rust via PyO3.
+Mahasiswa dapat menukar mesin di tengah sesi dan membandingkan waktu komputasi yang
+ditampilkan di panel fitur.
+6.3.2 Backend Rust (cxx-qt)
+cxx-qt menghasilkan kelas QObject C++ dari deklarasi Rust. Atribut #[auto_cxx_name] mengubah
+nama snake_case Rust menjadi camelCase QML, sehingga filt_data tampil sebagai filtData.
+28
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+6.4. KESETARAAN NUMERIK DAN PENGUJIAN
+Kode 6.4: Jembatan cxx-qt di rust/enose-gui/src/backend.rs (potongan)
+1 #[cxx_qt::bridge]
+2 pub mod qobject {
+3
+#[auto_cxx_name]
+4
+unsafe extern "RustQt" {
+5
+#[qobject]
+6
+#[qml_element]
+7
+#[qproperty(QString, status)]
+8
+#[qproperty(QList_f64, filt_data)]
+9
+// ... properti lain sesuai tabel kontrak
+10
+type Backend = super::BackendRust;
+11
+12
+#[qinvokable]
+13
+fn open_file(self: Pin<&mut Backend>, url: &QString) -> bool;
+14
+#[qinvokable]
+15
+fn process(self: Pin<&mut Backend>, channel: i32, baseline: &QString,
+16
+filter: &QString, size: i32, cutoff: f64, order: i32,
+17
+sigma: f64, zero_phase: bool, spec_window: &QString);
+18
+}
+19 }
+Skrip build.rs menyalin ../../qml/*.qml ke dalam crate lalu menyematkannya sebagai modul
+QML com.its.enose dengan CxxQtBuilder::new_qml_module. Dengan cara ini tidak ada salinan
+QML yang perlu dirawat terpisah: mengubah qml/Main.qml langsung mengubah kedua aplikasi.
+6.4
+Kesetaraan numerik dan pengujian
+Dua implementasi hanya berguna bila keduanya benar. Berkas python/tests/test_dsp.py memuat
+30 uji pytest:
+• NumPy terhadap SciPy/NumPy: konvolusi tiga mode, DFT, FFT dengan dan tanpa zero
+padding, IFFT, Goertzel, jendela, firwin (LP/HP/BP), butter (orde 1–5, LP/HP), lfilter,
+lfilter_zi, filtfilt, Savitzky–Golay, median, dan Welch;
+• Rust terhadap Python: seluruh fungsi di atas plus hampel, turunan SG, baseline_correct,
+dan spektrum magnitudo;
+• pipeline lengkap untuk sembilan jenis filter, dengan dan tanpa fasa nol, di kedua mesin.
+Semua uji lulus dengan toleransi np.allclose (relatif 10−5, absolut 10−8). Satu-satunya perbedaan
+yang teramati adalah pada nilai dB respons filter di dekat titik nol spektrum (di bawah −150 dB),
+tempat log10 dari bilangan yang sangat kecil peka terhadap urutan operasi titik mengambang; uji
+pipeline karena itu hanya membandingkan nilai dB di atas batas tersebut.
+6.5
+Benchmark: kapan Rust lebih cepat?
+Tabel 6.3 sengaja memuat kasus ketika Rust kalah. Konvolusi dan FFT versi NumPy sudah
+divektorkan: loop-loop dalamnya berjalan di kode C yang dikompilasi, sehingga keunggulan
+Rust tertutup biaya mengubah daftar Python menjadi Vec<f64> dan sebaliknya. Sebaliknya,
+persamaan beda rekursif, median bergeser, dan Hampel harus dijalankan sampel demi sampel. Di
+Python itu berarti interpreter, dan di sinilah Rust unggul 27–91 kali. Pelajarannya berlaku umum:
+optimalkan bagian yang memang menjadi hambatan, dan ukur termasuk biaya antarmukanya.
+Biaya konversi dapat dihilangkan dengan crate numpy (akses langsung ke buffer array), yang dapat
+dijadikan tugas pengayaan.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+29
+
+Bab 6. Arsitektur Perangkat Lunak: Backend Python & Rust dengan GUI Qt
+(a) Backend Python/PySide6, sampel explosives, Butterworth orde 4 fasa nol.
+(b) Backend Rust/cxx-qt, rekaman calibration amonia 100 ppm, filter yang sama.
+Gambar 6.2: E-Nose Signal Lab dengan antarmuka QML yang identik.
+Panel kiri: baseline, filter
+dan parameternya, jendela spektrum, serta fitur hasil. Kanan: domain waktu, spektrum
+amplitudo sebelum/sesudah filter, dan respons magnitudo filter.
+30
+SPS Lanjut – Pengolahan Sinyal E-Nose
+
+6.6. MENJALANKAN PERANGKAT LUNAK
+Tabel 6.3: Waktu eksekusi rata-rata (ms) untuk sinyal N = 4096 (kecuali DFT, N = 512), diukur dari
+Python. Kolom Rust mencakup biaya konversi data Python ↔Rust.
+Operasi
+Python/NumPy
+Rust (PyO3)
+Rasio
+Konvolusi, M = 101
+0,35
+0,58
+0,6×
+FFT radix-2
+0,49
+0,56
+0,9×
+DFT langsung O(N 2)
+10,2
+6,5
+1,6×
+lfilter IIR orde 4
+8,17
+0,30
+27×
+filtfilt IIR orde 4
+16,2
+0,34
+48×
+Median, k = 9
+43,4
+0,79
+55×
+Hampel, k = 9
+94,0
+1,03
+91×
+6.6
+Menjalankan perangkat lunak
+Kode 6.5: Membangun dan menjalankan semua komponen (Linux; lihat Lampiran A untuk Windows)
+1 # 1) Python: paket dan uji
+2 pip install numpy scipy pandas openpyxl h5py scikit-learn matplotlib PySide6 pytest maturin
+3 cd python && python -m pytest -q tests && cd ..
+4
+5 # 2) Rust: crate DSP + CLI + modul Python
+6 cd rust && cargo build --release -p enose-dsp
+7 cargo run --release --bin enose-cli -- ../sample_data/pork/S000_10_S000.csv 0 butter_lowpass 21
+0.2 4
+8 cd enose-dsp && maturin build --release -F python && pip install ../target/wheels/enose_dsp-*.
+whl
+9 cd ../..
+10
+11 # 3) Data terpadu dan figur
+12 python scripts/export_unified.py /path/ke/Datasets sample_data --max-per-dataset 14
+13 python scripts/make_figures.py
+/path/ke/Datasets ebook
+14
+15 # 4) GUI Python dan GUI Rust (QML yang sama)
+16 python python/gui/app.py sample_data/explosives/expl_003_Explosives.csv
+17 QMAKE=/usr/lib/qt6/bin/qmake cargo run --release -p enose-gui --manifest-path rust/Cargo.toml \
+18
+-- sample_data/calibration/20211210-anqi-100ppm-1_ammonia.csv
+Latihan dan Tugas
+1. Tambahkan filter bandstop FIR ke pipeline di kedua bahasa, daftarkan di Main.qml,
+dan tambahkan uji kesetaraannya ke test_dsp.py.
+2. Ganti tanda tangan fungsi PyO3 dari Vec<f64> menjadi PyReadonlyArray1<f64> (crate
+numpy). Ulangi benchmark konvolusi dan FFT. Apakah Rust kini lebih cepat?
+3. Tambahkan tombol Export di QML yang memanggil metode baru saveCsv(path) di
+kedua backend, untuk menyimpan sinyal hasil filter.
+4. Tambahkan panel keempat yang menampilkan spektrogram (STFT) sinyal terfilter.
+Di mana sebaiknya STFT dihitung: di backend atau di QML? Jelaskan alasannya.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+31
+
+7
+BAB
+Proyek dan Penugasan
+Bab ini berisi paket proyek yang dapat dipakai sebagai tugas besar atau asesmen akhir. Setiap
+proyek memakai satu dataset dan menuntut ketiga materi SPS sekaligus. Mahasiswa bekerja
+dalam kelompok 2–3 orang dan menyerahkan kode (fork dari sps-enose), laporan teknis 6–10
+halaman, serta demonstrasi GUI.
+7.1
+Paket proyek
+P1. Penyaringan pembusukan daging (beef).
+Rancang rantai filter yang mempertahankan waktu transisi kelas kualitas. Ukur selisih waktu
+transisi yang terdeteksi dari sinyal terhadap label TVC. Validasi wajib leave-one-cut-out.
+P2. Deteksi pemalsuan pada data terkuantisasi (pork).
+Bandingkan fitur domain waktu, deskriptor Fourier, dan fitur integral pada sinyal 60 sampel.
+Analisis pengaruh kuantisasi dengan menambahkan dither sintetis.
+P3. Keputusan cepat bahan peledak (explosives).
+Gunakan kompensasi dinamik orde satu (Bab 2) untuk mengambil keputusan dari 30 s pertama
+respons. Laporkan kurva akurasi terhadap lama pengamatan.
+P4. Siklus paparan larik polimer (polymer array).
+Segmentasikan rekaman 31,7 jam secara otomatis memakai turunan SG dan korelasi silang, lalu
+bangun model klasifikasi uap dan regresi konsentrasi.
+P5. Modulasi termal sebagai sinyal (OB).
+Perlakukan respons terhadap 15 tegangan pemanas sebagai sinyal. Bandingkan fitur turunan,
+DFT di sepanjang sumbu tegangan, dan fitur mentah.
+P6. Kompensasi drift (calibration).
+Bersihkan data (spike, saturasi), lalu rancang dan uji metode koreksi lintas-batch berbasis gas
+acuan dengan silhouette tertinggi dan terendah.
+P7. Regresi campuran gas (NH3/H2).
+Bangun model dua keluaran dan analisis ketidakpastiannya. Tambahkan derau dan drift sintetis
+untuk menguji ketahanan model.
+P8. Fusi gas dan NIR dengan cuplikan tidak seragam (fruit).
+Rancang strategi segmentasi sesi dan interpolasi, lalu gabungkan fitur MOS dan enam kanal NIR
+untuk memprediksi kematangan.
+7.2
+Rubrik penilaian
+7.3
+Daftar periksa sebelum menyerahkan
+□pytest lulus, termasuk uji kesetaraan Python–Rust untuk fungsi baru.
+32
+
+7.3. DAFTAR PERIKSA SEBELUM MENYERAHKAN
+Tabel 7.1: Rubrik penilaian proyek.
+Komponen
+Bobot
+Kriteria tingkat tertinggi
+Analisis data awal
+15 %
+Jenis gangguan diidentifikasi dengan bukti (plot, statistik, spektrum)
+Konvolusi & filter
+20 %
+Pilihan kernel/filter dibenarkan dengan respons frekuensi dan efek pada
+fitur; ada perbandingan minimal dua alternatif
+Analisis frekuensi
+15 %
+DFT/PSD/STFT dipakai dengan resolusi dan jendela yang tepat; interpre-
+tasi fisis benar
+Validasi
+20 %
+Lipatan memisahkan unit eksperimen; ketidakpastian dilaporkan; tidak ada
+kebocoran informasi
+Perangkat lunak
+20 %
+Fitur baru tersedia di Python dan Rust, lulus uji kesetaraan, dapat dipakai
+lewat GUI
+Laporan
+10 %
+Ringkas, figur jelas, klaim didukung angka, keterbatasan dibahas jujur
+□Semua angka di laporan dapat dihasilkan ulang dengan satu perintah.
+□Frekuensi cuplik, satuan, dan arti label sudah diperiksa silang dengan dokumentasi dataset.
+□Data tidak valid (saturasi, rekaman terlalu pendek) ditangani secara eksplisit dan dilaporkan
+jumlahnya.
+□Skema validasi silang dijelaskan dan sesuai dengan struktur data.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+33
+
+A
+LAMPIRAN
+Instalasi Lingkungan Kerja
+Python
+Disarankan Python 3.10 atau lebih baru di lingkungan virtual:
+python -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+pip install numpy scipy pandas openpyxl h5py scikit-learn matplotlib PySide6 pytest maturin
+PySide6 sudah membawa pustaka Qt 6 lengkap, sehingga GUI Python tidak memerlukan instalasi
+Qt terpisah.
+Rust
+Pasang toolchain melalui rustup (https://rustup.rs). Crate enose-dsp tidak membutuhkan
+dependensi lain. Modul Python dibangun dengan maturin.
+Qt untuk aplikasi Rust (cxx-qt)
+cxx-qt membutuhkan Qt 6 versi pengembang (header dan qmake) serta kompiler C++17:
+• Ubuntu/Debian:
+sudo apt install qt6-base-dev qt6-declarative-dev qml6-module-qtquick-controls \
+qml6-module-qtquick-layouts qml6-module-qtquick-dialogs \
+qml6-module-qtquick-templates qml6-module-qtqml-workerscript
+export QMAKE=/usr/lib/qt6/bin/qmake
+• Windows: pasang Qt 6 (MSVC 2019/2022, 64-bit) melalui Qt Online Installer dan Visual
+Studio Build Tools, lalu atur variabel QMAKE ke C:\Qt\6.x.x\msvc2019_64\bin\qmake.exe
+dan tambahkan folder bin Qt ke PATH.
+• macOS: brew install qt lalu export QMAKE=$(brew –prefix qt)/bin/qmake.
+Versi yang diuji untuk modul ini: Rust 1.97, cxx-qt 0.10, Qt 6.4 (sistem) untuk aplikasi Rust,
+PySide6 6.12, PyO3 0.30.
+Menjalankan tanpa layar (server/CI)
+Kedua aplikasi dapat dijalankan tanpa tampilan untuk membuat tangkapan layar dokumentasi:
+ENOSE_SCREENSHOT=shot.png QT_QPA_PLATFORM=offscreen python python/gui/app.py file.csv
+ENOSE_SCREENSHOT=shot.png QT_QPA_PLATFORM=offscreen rust/target/release/enose-gui file.csv
+34
+
+B
+LAMPIRAN
+Ringkasan API
+Fungsi (Python; Rust bernama sama)
+Keterangan
+convolve(x, h, mode)
+konvolusi langsung; mode full/same/valid
+moving_average_kernel(M), gaussian_kernel(sigma)
+kernel penghalus
+savgol_coeffs(w, p, d, dt), savgol_filter(...)
+Savitzky–Golay; d=orde turunan
+xcorr(x, y)
+korelasi silang ternormalisasi, mengembalikan
+(lags, r)
+dft(x), fft(x, nfft), ifft(X), goertzel(x, k)
+transformasi Fourier diskret
+window(name, N)
+rect, hann, hamming, blackman
+periodogram, welch, stft
+estimasi spektrum
+fir_design(numtaps, cutoff, fs, kind, win)
+FIR metode jendela; kind LP/HP/BP/BS
+butter(order, cutoff, fs, kind)
+Butterworth LP/HP, bilinear berprewarping
+lfilter(b, a, x), lfilter_zi, filtfilt
+DF-II-T, kondisi awal tunak, fasa nol
+freqz(b, a, n, fs)
+respons frekuensi
+median_filter(x, k), hampel(x, k, nsigma)
+filter non-linear
+baseline_correct(x, n_base, mode)
+none/difference/relative/fractional
+response_features(x, dt)
+sembilan fitur transien
+pipeline.run(x, fs, ...) / run_pipeline (PyO3)
+rantai lengkap untuk GUI
+35
+
+Daftar Pustaka
+[1] Krishna Persaud and George Dodd. Analysis of discrimination mechanisms in the mammalian
+olfactory system using a model nose. Nature, 299(5881):352–355, 1982. doi:10.1038/299352a0.
+[2] Frank Röck, Nicolae Barsan, and Udo Weimar. Electronic nose: current status and future
+trends. Chemical Reviews, 108(2):705–725, 2008. doi:10.1021/cr068121q.
+[3] Ricardo Gutierrez-Osuna. Pattern analysis for machine olfaction: a review. IEEE Sensors
+Journal, 2(3):189–202, 2002. doi:10.1109/JSEN.2002.800688.
+[4] Santiago Marco and Agustin Gutierrez-Galvez. Signal and data processing for machine
+olfaction and chemical sensing: a review. IEEE Sensors Journal, 12(11):3189–3214, 2012.
+doi:10.1109/JSEN.2012.2192920.
+[5] Dedy Rahman Wijaya, Riyanarto Sarno, Enny Zulaika, and Farah Afianti. Electronic nose
+homogeneous data sets for beef quality classification and microbial population prediction.
+BMC Research Notes, 15:237, 2022. doi:10.1186/s13104-022-06126-9.
+[6] Dedy Rahman Wijaya, Riyanarto Sarno, and Enny Zulaika. Electronic nose dataset for beef
+quality monitoring in uncontrolled ambient conditions. Data in Brief, 21:2414–2420, 2018.
+doi:10.1016/j.dib.2018.11.091.
+[7] Riyanarto Sarno, Shoffi Izza Sabilla, Dedy Rahman Wijaya, Dwi Sunaryono, and Chastine
+Fatichah. Electronic nose dataset for pork adulteration in beef. Data in Brief, 32:106139,
+2020. doi:10.1016/j.dib.2020.106139.
+[8] Julio Torres-Tello, Ana V. Guaman, and Seok-Bum Ko. Improving the detection of explosives
+in a MOX chemical sensors array with LSTM networks. IEEE Sensors Journal, 20(23):
+14302–14309, 2020. doi:10.1109/JSEN.2020.3007431.
+[9] Pedro Locatelli, Salma Ait Fares, Dalton Colombo, Kamal El-Sankary, and Michael Freund.
+Multi-task spiking neural network for simultaneous vapor recognition and concentration
+estimation (dataset). IEEE DataPort, 2025.
+[10] Zhiyuan Wu, James A. Covington, Fengchun Tian, Hantao Li, et al.
+Development
+and optimization of an artificial olfactory bulb. IEEE Sensors Journal, 24:36342, 2024.
+doi:10.1109/JSEN.2024.3468883.
+[11] Zhiyuan Wu, Fengchun Tian, James A. Covington, Hantao Li, and Siyuan Deng. Chem-
+ical selection for the calibration of general-purpose electronic noses based on silhou-
+ette coefficients.
+IEEE Transactions on Instrumentation and Measurement, 72, 2023.
+doi:10.1109/TIM.2022.3228283.
+[12] Abraham Savitzky and Marcel J. E. Golay.
+Smoothing and differentiation of data
+by simplified least squares procedures.
+Analytical Chemistry, 36(8):1627–1639, 1964.
+doi:10.1021/ac60214a047.
+[13] Ronald W. Schafer. What is a Savitzky-Golay filter? IEEE Signal Processing Magazine, 28
+(4):111–117, 2011. doi:10.1109/MSP.2011.941097.
+36
+
+DAFTAR PUSTAKA
+[14] James W. Cooley and John W. Tukey. An algorithm for the machine calculation of complex
+Fourier series. Mathematics of Computation, 19(90):297–301, 1965. doi:10.1090/S0025-5718-
+1965-0178586-1.
+[15] Gerald Goertzel. An algorithm for the evaluation of finite trigonometric series. The American
+Mathematical Monthly, 65(1):34–35, 1958. doi:10.2307/2310304.
+[16] Fredric J. Harris. On the use of windows for harmonic analysis with the discrete Fourier
+transform. Proceedings of the IEEE, 66(1):51–83, 1978. doi:10.1109/PROC.1978.10837.
+[17] Peter D. Welch. The use of fast Fourier transform for the estimation of power spectra: a
+method based on time averaging over short, modified periodograms. IEEE Transactions on
+Audio and Electroacoustics, 15(2):70–73, 1967. doi:10.1109/TAU.1967.1161901.
+[18] Fredrik Gustafsson. Determining the initial states in forward-backward filtering. IEEE
+Transactions on Signal Processing, 44(4):988–992, 1996. doi:10.1109/78.492552.
+[19] Frank R. Hampel. The influence curve and its role in robust estimation. Journal of the
+American Statistical Association, 69(346):383–393, 1974. doi:10.1080/01621459.1974.10482962.
+[20] Alexander Vergara, Shankar Vembu, Tuba Ayhan, Margaret A. Ryan, Margie L. Homer, and
+Ramón Huerta. Chemical gas sensor drift compensation using classifier ensembles. Sensors
+and Actuators B: Chemical, 166–167:320–329, 2012. doi:10.1016/j.snb.2012.01.074.
+[21] Peter J. Rousseeuw.
+Silhouettes: a graphical aid to the interpretation and validation
+of cluster analysis. Journal of Computational and Applied Mathematics, 20:53–65, 1987.
+doi:10.1016/0377-0427(87)90125-7.
+SPS Lanjut – Pengolahan Sinyal E-Nose
+37

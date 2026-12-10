@@ -1,0 +1,12 @@
+[package]
+name = "enose-dsp-python"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "enose_dsp"
+crate-type = ["cdylib"]
+
+[dependencies]
+enose-dsp = { path = "../enose-dsp" }
+pyo3 = { version = "0.23", features = ["extension-module"] }

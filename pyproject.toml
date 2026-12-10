@@ -1,0 +1,4 @@
+[tool.pyright]
+extraPaths = ["python"]
+include = ["python", "scripts"]
+pythonVersion = "3.12"

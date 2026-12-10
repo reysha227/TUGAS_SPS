@@ -1,0 +1,1677 @@
+﻿{
+    "command":  "scripts/run_all.py (historical full-data batch; project metrics are latest saved artifacts)",
+    "smoke":  false,
+    "status":  "PASS",
+    "total_runtime_seconds":  202.146,
+    "total_runtime_basis":  "Measured original full P1-P8 run; the subsequent targeted P3 refresh is recorded separately and is not added to this duration.",
+    "historical_full_run":  {
+                                "status":  "PASS",
+                                "projects_passed":  8,
+                                "projects_total":  8,
+                                "runtime_seconds":  202.146,
+                                "evidence":  "PROGRESS.md"
+                            },
+    "post_batch_refresh":  {
+                               "project":  "P3",
+                               "status":  "PASS",
+                               "runtime_seconds":  16.815,
+                               "summary_file":  "outputs/P3_explosives/p3_refresh_run_summary.json"
+                           },
+    "projects":  [
+                     {
+                         "project":  "P1",
+                         "status":  "PASS",
+                         "runtime_seconds":  12.438,
+                         "metrics":  {
+                                         "recordings":  12,
+                                         "sample_stride_minutes":  10,
+                                         "filters":  {
+                                                         "raw":  {
+                                                                     "accuracy":  0.7571321321321322,
+                                                                     "balanced_accuracy":  0.5819350486470052,
+                                                                     "macro_f1":  0.5843579479888268,
+                                                                     "group_mean_accuracy":  0.7571321321321322,
+                                                                     "group_std_accuracy":  0.08140934399467577
+                                                                 },
+                                                         "MA15":  {
+                                                                      "accuracy":  0.7567567567567568,
+                                                                      "balanced_accuracy":  0.5827497954432369,
+                                                                      "macro_f1":  0.5870169676036999,
+                                                                      "group_mean_accuracy":  0.7567567567567567,
+                                                                      "group_std_accuracy":  0.08236762533510737
+                                                                  },
+                                                         "MA61":  {
+                                                                      "accuracy":  0.7567567567567568,
+                                                                      "balanced_accuracy":  0.5855867948374397,
+                                                                      "macro_f1":  0.5890612873771555,
+                                                                      "group_mean_accuracy":  0.7567567567567567,
+                                                                      "group_std_accuracy":  0.08453381929988768
+                                                                  },
+                                                         "SG11":  {
+                                                                      "accuracy":  0.7575075075075075,
+                                                                      "balanced_accuracy":  0.5821806616989005,
+                                                                      "macro_f1":  0.5859736375448154,
+                                                                      "group_mean_accuracy":  0.7575075075075075,
+                                                                      "group_std_accuracy":  0.08078098375470644
+                                                                  }
+                                                     },
+                                         "TVC_regression":  {
+                                                                "raw":  {
+                                                                            "R2":  0.4106639151696809,
+                                                                            "MAE":  0.6090860433688655,
+                                                                            "RMSE":  0.8633198082737846,
+                                                                            "group_mean_MAE":  0.6090860433688655,
+                                                                            "group_std_MAE":  0.4712725584342384
+                                                                        },
+                                                                "MA15":  {
+                                                                             "R2":  0.380746182344993,
+                                                                             "MAE":  0.616085010333582,
+                                                                             "RMSE":  0.8849618217346699,
+                                                                             "group_mean_MAE":  0.6160850103335819,
+                                                                             "group_std_MAE":  0.4976730527778488
+                                                                         },
+                                                                "MA61":  {
+                                                                             "R2":  0.36090077110286767,
+                                                                             "MAE":  0.6207024700070125,
+                                                                             "RMSE":  0.8990303136404635,
+                                                                             "group_mean_MAE":  0.6207024700070126,
+                                                                             "group_std_MAE":  0.5140973056757863
+                                                                         },
+                                                                "SG11":  {
+                                                                             "R2":  0.3925617865078189,
+                                                                             "MAE":  0.6139973828951141,
+                                                                             "RMSE":  0.8764784521289529,
+                                                                             "group_mean_MAE":  0.6139973828951141,
+                                                                             "group_std_MAE":  0.48695227639499616
+                                                                         }
+                                                            },
+                                         "transition_detection":  {
+                                                                      "definition":  "First 10-minute sampled MA15-LDA prediction matching the new source label at or after its first observed sample.",
+                                                                      "n_transitions":  36,
+                                                                      "detected":  36,
+                                                                      "mean_delay_minutes":  110.27777777777777
+                                                                  },
+                                         "runtime_seconds":  12.438,
+                                         "smoke_mode":  false
+                                     }
+                     },
+                     {
+                         "project":  "P2",
+                         "status":  "PASS",
+                         "runtime_seconds":  26.696,
+                         "metrics":  {
+                                         "recordings":  420,
+                                         "class_counts":  {
+                                                              "S000":  60,
+                                                              "S010":  60,
+                                                              "S025":  60,
+                                                              "S050":  60,
+                                                              "S075":  60,
+                                                              "S090":  60,
+                                                              "S100":  60
+                                                          },
+                                         "seed":  42,
+                                         "features":  {
+                                                          "raw":  {
+                                                                      "LDA":  {
+                                                                                  "accuracy":  0.9119047619047619,
+                                                                                  "balanced_accuracy":  0.911904761904762,
+                                                                                  "macro_f1":  0.9105082373058265,
+                                                                                  "fold_mean_accuracy":  0.911904761904762,
+                                                                                  "fold_std_accuracy":  0.03104382097715545,
+                                                                                  "folds":  [
+                                                                                                {
+                                                                                                    "n_train":  336,
+                                                                                                    "n_test":  84,
+                                                                                                    "accuracy":  0.9047619047619048,
+                                                                                                    "balanced_accuracy":  0.9047619047619048,
+                                                                                                    "macro_f1":  0.901914620920832
+                                                                                                },
+                                                                                                {
+                                                                                                    "n_train":  336,
+                                                                                                    "n_test":  84,
+                                                                                                    "accuracy":  0.9047619047619048,
+                                                                                                    "balanced_accuracy":  0.9047619047619048,
+                                                                                                    "macro_f1":  0.9023343116510817
+                                                                                                },
+                                                                                                {
+                                                                                                    "n_train":  336,
+                                                                                                    "n_test":  84,
+                                                                                                    "accuracy":  0.9285714285714286,
+                                                                                                    "balanced_accuracy":  0.9285714285714287,
+                                                                                                    "macro_f1":  0.9294409937888198
+                                                                                                },
+                                                                                                {
+                                                                                                    "n_train":  336,
+                                                                                                    "n_test":  84,
+                                                                                                    "accuracy":  0.9523809523809523,
+                                                                                                    "balanced_accuracy":  0.9523809523809523,
+                                                                                                    "macro_f1":  0.9511688311688312
+                                                                                                },
+                                                                                                {
+                                                                                                    "n_train":  336,
+                                                                                                    "n_test":  84,
+                                                                                                    "accuracy":  0.8690476190476191,
+                                                                                                    "balanced_accuracy":  0.869047619047619,
+                                                                                                    "macro_f1":  0.8691056355652629
+                                                                                                }
+                                                                                            ]
+                                                                              },
+                                                                      "kNN_k5":  {
+                                                                                     "accuracy":  0.8547619047619047,
+                                                                                     "balanced_accuracy":  0.8547619047619047,
+                                                                                     "macro_f1":  0.8522927461213075,
+                                                                                     "fold_mean_accuracy":  0.8547619047619047,
+                                                                                     "fold_std_accuracy":  0.01552191048857773,
+                                                                                     "folds":  [
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.8333333333333334,
+                                                                                                       "balanced_accuracy":  0.8333333333333334,
+                                                                                                       "macro_f1":  0.8329780759459153
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.8690476190476191,
+                                                                                                       "balanced_accuracy":  0.869047619047619,
+                                                                                                       "macro_f1":  0.8656524427952998
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.8690476190476191,
+                                                                                                       "balanced_accuracy":  0.869047619047619,
+                                                                                                       "macro_f1":  0.8627848621966269
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.8452380952380952,
+                                                                                                       "balanced_accuracy":  0.8452380952380952,
+                                                                                                       "macro_f1":  0.8421124619050468
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.8571428571428571,
+                                                                                                       "balanced_accuracy":  0.8571428571428571,
+                                                                                                       "macro_f1":  0.8590171733028876
+                                                                                                   }
+                                                                                               ]
+                                                                                 }
+                                                                  },
+                                                          "MA11":  {
+                                                                       "LDA":  {
+                                                                                   "accuracy":  0.9357142857142857,
+                                                                                   "balanced_accuracy":  0.9357142857142857,
+                                                                                   "macro_f1":  0.934031001126205,
+                                                                                   "fold_mean_accuracy":  0.9357142857142857,
+                                                                                   "fold_std_accuracy":  0.018054465342979876,
+                                                                                   "folds":  [
+                                                                                                 {
+                                                                                                     "n_train":  336,
+                                                                                                     "n_test":  84,
+                                                                                                     "accuracy":  0.9523809523809523,
+                                                                                                     "balanced_accuracy":  0.9523809523809524,
+                                                                                                     "macro_f1":  0.9520479520479521
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "n_train":  336,
+                                                                                                     "n_test":  84,
+                                                                                                     "accuracy":  0.9166666666666666,
+                                                                                                     "balanced_accuracy":  0.9166666666666666,
+                                                                                                     "macro_f1":  0.9163036756204458
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "n_train":  336,
+                                                                                                     "n_test":  84,
+                                                                                                     "accuracy":  0.9404761904761905,
+                                                                                                     "balanced_accuracy":  0.9404761904761906,
+                                                                                                     "macro_f1":  0.9399092970521542
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "n_train":  336,
+                                                                                                     "n_test":  84,
+                                                                                                     "accuracy":  0.9523809523809523,
+                                                                                                     "balanced_accuracy":  0.9523809523809523,
+                                                                                                     "macro_f1":  0.9511322011322011
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "n_train":  336,
+                                                                                                     "n_test":  84,
+                                                                                                     "accuracy":  0.9166666666666666,
+                                                                                                     "balanced_accuracy":  0.9166666666666666,
+                                                                                                     "macro_f1":  0.9158478880218012
+                                                                                                 }
+                                                                                             ]
+                                                                               },
+                                                                       "kNN_k5":  {
+                                                                                      "accuracy":  0.888095238095238,
+                                                                                      "balanced_accuracy":  0.8880952380952382,
+                                                                                      "macro_f1":  0.8858541110491984,
+                                                                                      "fold_mean_accuracy":  0.8880952380952379,
+                                                                                      "fold_std_accuracy":  0.032164895443110235,
+                                                                                      "folds":  [
+                                                                                                    {
+                                                                                                        "n_train":  336,
+                                                                                                        "n_test":  84,
+                                                                                                        "accuracy":  0.8809523809523809,
+                                                                                                        "balanced_accuracy":  0.880952380952381,
+                                                                                                        "macro_f1":  0.8799290150842946
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "n_train":  336,
+                                                                                                        "n_test":  84,
+                                                                                                        "accuracy":  0.8690476190476191,
+                                                                                                        "balanced_accuracy":  0.869047619047619,
+                                                                                                        "macro_f1":  0.8639165067736496
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "n_train":  336,
+                                                                                                        "n_test":  84,
+                                                                                                        "accuracy":  0.8928571428571429,
+                                                                                                        "balanced_accuracy":  0.892857142857143,
+                                                                                                        "macro_f1":  0.8879080339949904
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "n_train":  336,
+                                                                                                        "n_test":  84,
+                                                                                                        "accuracy":  0.9404761904761905,
+                                                                                                        "balanced_accuracy":  0.9404761904761905,
+                                                                                                        "macro_f1":  0.9396829257698823
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "n_train":  336,
+                                                                                                        "n_test":  84,
+                                                                                                        "accuracy":  0.8571428571428571,
+                                                                                                        "balanced_accuracy":  0.8571428571428571,
+                                                                                                        "macro_f1":  0.8557451175463597
+                                                                                                    }
+                                                                                                ]
+                                                                                  }
+                                                                   },
+                                                          "SG11_2":  {
+                                                                         "LDA":  {
+                                                                                     "accuracy":  0.9166666666666666,
+                                                                                     "balanced_accuracy":  0.9166666666666667,
+                                                                                     "macro_f1":  0.9146121532946244,
+                                                                                     "fold_mean_accuracy":  0.9166666666666667,
+                                                                                     "fold_std_accuracy":  0.03035130662852846,
+                                                                                     "folds":  [
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.9404761904761905,
+                                                                                                       "balanced_accuracy":  0.9404761904761906,
+                                                                                                       "macro_f1":  0.940247578508448
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.8928571428571429,
+                                                                                                       "balanced_accuracy":  0.8928571428571429,
+                                                                                                       "macro_f1":  0.8891046151915718
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.9166666666666666,
+                                                                                                       "balanced_accuracy":  0.9166666666666667,
+                                                                                                       "macro_f1":  0.9165150469498295
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.9523809523809523,
+                                                                                                       "balanced_accuracy":  0.9523809523809523,
+                                                                                                       "macro_f1":  0.9511322011322011
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "n_train":  336,
+                                                                                                       "n_test":  84,
+                                                                                                       "accuracy":  0.8809523809523809,
+                                                                                                       "balanced_accuracy":  0.880952380952381,
+                                                                                                       "macro_f1":  0.8775695292897219
+                                                                                                   }
+                                                                                               ]
+                                                                                 },
+                                                                         "kNN_k5":  {
+                                                                                        "accuracy":  0.8595238095238096,
+                                                                                        "balanced_accuracy":  0.8595238095238095,
+                                                                                        "macro_f1":  0.8604135042150626,
+                                                                                        "fold_mean_accuracy":  0.8595238095238095,
+                                                                                        "fold_std_accuracy":  0.02129588549999802,
+                                                                                        "folds":  [
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.8452380952380952,
+                                                                                                          "balanced_accuracy":  0.8452380952380952,
+                                                                                                          "macro_f1":  0.8421010176485823
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.8690476190476191,
+                                                                                                          "balanced_accuracy":  0.8690476190476192,
+                                                                                                          "macro_f1":  0.8706478867348432
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.8452380952380952,
+                                                                                                          "balanced_accuracy":  0.8452380952380952,
+                                                                                                          "macro_f1":  0.8488628686340356
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.8928571428571429,
+                                                                                                          "balanced_accuracy":  0.8928571428571427,
+                                                                                                          "macro_f1":  0.8920096466680317
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.8452380952380952,
+                                                                                                          "balanced_accuracy":  0.8452380952380952,
+                                                                                                          "macro_f1":  0.8465797556480786
+                                                                                                      }
+                                                                                                  ]
+                                                                                    }
+                                                                     }
+                                                      },
+                                         "dither_test":  {
+                                                             "seed":  42,
+                                                             "noise_std":  "0.01 times each sensor channel\u0027s within-record standard deviation; paired dithered test copies are absent from training",
+                                                             "accuracy":  0.9357142857142857,
+                                                             "balanced_accuracy":  0.9357142857142857,
+                                                             "macro_f1":  0.934031001126205
+                                                         },
+                                         "runtime_seconds":  26.696,
+                                         "smoke_mode":  false
+                                     }
+                     },
+                     {
+                         "project":  "P3",
+                         "status":  "PASS",
+                         "runtime_seconds":  16.804,
+                         "metrics":  {
+                                         "recordings":  420,
+                                         "class_counts":  {
+                                                              "Explosives":  243,
+                                                              "No_explosives":  177
+                                                          },
+                                         "prefix_seconds":  {
+                                                                "30":  {
+                                                                           "raw":  {
+                                                                                       "accuracy":  0.5452380952380952,
+                                                                                       "balanced_accuracy":  0.5195298877031457,
+                                                                                       "macro_f1":  0.5161377879378254,
+                                                                                       "fold_mean_accuracy":  0.5452380952380953,
+                                                                                       "fold_std_accuracy":  0.03194382824999698,
+                                                                                       "folds":  [
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.5714285714285714,
+                                                                                                         "balanced_accuracy":  0.5451388888888888,
+                                                                                                         "macro_f1":  0.5398660986001217
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.5595238095238095,
+                                                                                                         "balanced_accuracy":  0.5347222222222222,
+                                                                                                         "macro_f1":  0.5301587301587302
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.5238095238095238,
+                                                                                                         "balanced_accuracy":  0.49795918367346936,
+                                                                                                         "macro_f1":  0.4951923076923077
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.5,
+                                                                                                         "balanced_accuracy":  0.46530612244897956,
+                                                                                                         "macro_f1":  0.4555555555555556
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.5714285714285714,
+                                                                                                         "balanced_accuracy":  0.5551020408163265,
+                                                                                                         "macro_f1":  0.5552941176470588
+                                                                                                     }
+                                                                                                 ]
+                                                                                   },
+                                                                           "SG11_2":  {
+                                                                                          "accuracy":  0.5452380952380952,
+                                                                                          "balanced_accuracy":  0.5187626421148078,
+                                                                                          "macro_f1":  0.5149206349206349,
+                                                                                          "fold_mean_accuracy":  0.5452380952380953,
+                                                                                          "fold_std_accuracy":  0.033034373632170495,
+                                                                                          "folds":  [
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.5595238095238095,
+                                                                                                            "balanced_accuracy":  0.5451388888888888,
+                                                                                                            "macro_f1":  0.5450153711023277
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.5476190476190477,
+                                                                                                            "balanced_accuracy":  0.5173611111111112,
+                                                                                                            "macro_f1":  0.5074074074074074
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.5595238095238095,
+                                                                                                            "balanced_accuracy":  0.5326530612244897,
+                                                                                                            "macro_f1":  0.5301587301587302
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.4880952380952381,
+                                                                                                            "balanced_accuracy":  0.4551020408163265,
+                                                                                                            "macro_f1":  0.446606404167305
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.5714285714285714,
+                                                                                                            "balanced_accuracy":  0.5428571428571429,
+                                                                                                            "macro_f1":  0.5398660986001217
+                                                                                                        }
+                                                                                                    ]
+                                                                                      },
+                                                                           "Butterworth4_causal":  {
+                                                                                                       "accuracy":  0.6,
+                                                                                                       "balanced_accuracy":  0.567622236172142,
+                                                                                                       "macro_f1":  0.5618044515103339,
+                                                                                                       "fold_mean_accuracy":  0.6000000000000001,
+                                                                                                       "fold_std_accuracy":  0.04175161408750043,
+                                                                                                       "folds":  [
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5476190476190477,
+                                                                                                                         "balanced_accuracy":  0.5243055555555556,
+                                                                                                                         "macro_f1":  0.5204326923076923
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.6428571428571429,
+                                                                                                                         "balanced_accuracy":  0.6215277777777778,
+                                                                                                                         "macro_f1":  0.6213942307692308
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5833333333333334,
+                                                                                                                         "balanced_accuracy":  0.5448979591836735,
+                                                                                                                         "macro_f1":  0.5353247984826932
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5833333333333334,
+                                                                                                                         "balanced_accuracy":  0.5489795918367346,
+                                                                                                                         "macro_f1":  0.5428393717928783
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.6428571428571429,
+                                                                                                                         "balanced_accuracy":  0.5959183673469388,
+                                                                                                                         "macro_f1":  0.5822281167108754
+                                                                                                                     }
+                                                                                                                 ]
+                                                                                                   },
+                                                                           "Dynamic_comp_tau6s":  {
+                                                                                                      "accuracy":  0.569047619047619,
+                                                                                                      "balanced_accuracy":  0.5477784752737671,
+                                                                                                      "macro_f1":  0.5468283348534435,
+                                                                                                      "fold_mean_accuracy":  0.569047619047619,
+                                                                                                      "fold_std_accuracy":  0.02964261809044935,
+                                                                                                      "folds":  [
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.5595238095238095,
+                                                                                                                        "balanced_accuracy":  0.5451388888888888,
+                                                                                                                        "macro_f1":  0.5450153711023277
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.5714285714285714,
+                                                                                                                        "balanced_accuracy":  0.5486111111111112,
+                                                                                                                        "macro_f1":  0.5456730769230769
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.5476190476190477,
+                                                                                                                        "balanced_accuracy":  0.5265306122448979,
+                                                                                                                        "macro_f1":  0.5258467023172906
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.5476190476190477,
+                                                                                                                        "balanced_accuracy":  0.5183673469387755,
+                                                                                                                        "macro_f1":  0.5143031040779062
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.6190476190476191,
+                                                                                                                        "balanced_accuracy":  0.6,
+                                                                                                                        "macro_f1":  0.6007130124777184
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                  }
+                                                                       },
+                                                                "60":  {
+                                                                           "raw":  {
+                                                                                       "accuracy":  0.6476190476190476,
+                                                                                       "balanced_accuracy":  0.6325591127851016,
+                                                                                       "macro_f1":  0.6336547301916594,
+                                                                                       "fold_mean_accuracy":  0.6476190476190475,
+                                                                                       "fold_std_accuracy":  0.018054465342979862,
+                                                                                       "folds":  [
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.6190476190476191,
+                                                                                                         "balanced_accuracy":  0.6215277777777777,
+                                                                                                         "macro_f1":  0.6170940170940171
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.6428571428571429,
+                                                                                                         "balanced_accuracy":  0.6180555555555556,
+                                                                                                         "macro_f1":  0.616555082166768
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.6547619047619048,
+                                                                                                         "balanced_accuracy":  0.6306122448979592,
+                                                                                                         "macro_f1":  0.6317460317460317
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.6547619047619048,
+                                                                                                         "balanced_accuracy":  0.6387755102040816,
+                                                                                                         "macro_f1":  0.6400177331165953
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "n_train":  336,
+                                                                                                         "n_test":  84,
+                                                                                                         "accuracy":  0.6666666666666666,
+                                                                                                         "balanced_accuracy":  0.653061224489796,
+                                                                                                         "macro_f1":  0.6541176470588235
+                                                                                                     }
+                                                                                                 ]
+                                                                                   },
+                                                                           "SG11_2":  {
+                                                                                          "accuracy":  0.6714285714285714,
+                                                                                          "balanced_accuracy":  0.6500662621189928,
+                                                                                          "macro_f1":  0.6516826923076924,
+                                                                                          "fold_mean_accuracy":  0.6714285714285715,
+                                                                                          "fold_std_accuracy":  0.01805446534297987,
+                                                                                          "folds":  [
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.6785714285714286,
+                                                                                                            "balanced_accuracy":  0.6736111111111112,
+                                                                                                            "macro_f1":  0.6729632299927901
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.6785714285714286,
+                                                                                                            "balanced_accuracy":  0.6458333333333334,
+                                                                                                            "macro_f1":  0.6415362731152205
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.6428571428571429,
+                                                                                                            "balanced_accuracy":  0.6163265306122448,
+                                                                                                            "macro_f1":  0.616555082166768
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.6904761904761905,
+                                                                                                            "balanced_accuracy":  0.6693877551020408,
+                                                                                                            "macro_f1":  0.671875
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "n_train":  336,
+                                                                                                            "n_test":  84,
+                                                                                                            "accuracy":  0.6666666666666666,
+                                                                                                            "balanced_accuracy":  0.6448979591836734,
+                                                                                                            "macro_f1":  0.6466346153846154
+                                                                                                        }
+                                                                                                    ]
+                                                                                      },
+                                                                           "Butterworth4_causal":  {
+                                                                                                       "accuracy":  0.5452380952380952,
+                                                                                                       "balanced_accuracy":  0.5172281509381321,
+                                                                                                       "macro_f1":  0.5123967444489694,
+                                                                                                       "fold_mean_accuracy":  0.5452380952380953,
+                                                                                                       "fold_std_accuracy":  0.02842222949122222,
+                                                                                                       "folds":  [
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5833333333333334,
+                                                                                                                         "balanced_accuracy":  0.5590277777777778,
+                                                                                                                         "macro_f1":  0.5555555555555556
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5595238095238095,
+                                                                                                                         "balanced_accuracy":  0.5416666666666666,
+                                                                                                                         "macro_f1":  0.5407122801832422
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5119047619047619,
+                                                                                                                         "balanced_accuracy":  0.48775510204081635,
+                                                                                                                         "macro_f1":  0.48558625840179237
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5476190476190477,
+                                                                                                                         "balanced_accuracy":  0.5061224489795918,
+                                                                                                                         "macro_f1":  0.4910714285714286
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5238095238095238,
+                                                                                                                         "balanced_accuracy":  0.4897959183673469,
+                                                                                                                         "macro_f1":  0.4814814814814815
+                                                                                                                     }
+                                                                                                                 ]
+                                                                                                   },
+                                                                           "Dynamic_comp_tau6s":  {
+                                                                                                      "accuracy":  0.611904761904762,
+                                                                                                      "balanced_accuracy":  0.5947897049591965,
+                                                                                                      "macro_f1":  0.5953302792965864,
+                                                                                                      "fold_mean_accuracy":  0.6119047619047618,
+                                                                                                      "fold_std_accuracy":  0.051617817592092365,
+                                                                                                      "folds":  [
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.6666666666666666,
+                                                                                                                        "balanced_accuracy":  0.6527777777777778,
+                                                                                                                        "macro_f1":  0.6541176470588235
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.5595238095238095,
+                                                                                                                        "balanced_accuracy":  0.5381944444444444,
+                                                                                                                        "macro_f1":  0.5357729648991785
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.5714285714285714,
+                                                                                                                        "balanced_accuracy":  0.5469387755102041,
+                                                                                                                        "macro_f1":  0.5456730769230769
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.5952380952380952,
+                                                                                                                        "balanced_accuracy":  0.5755102040816327,
+                                                                                                                        "macro_f1":  0.5757575757575757
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "n_train":  336,
+                                                                                                                        "n_test":  84,
+                                                                                                                        "accuracy":  0.6666666666666666,
+                                                                                                                        "balanced_accuracy":  0.6612244897959183,
+                                                                                                                        "macro_f1":  0.6597222222222223
+                                                                                                                    }
+                                                                                                                ]
+                                                                                                  }
+                                                                       },
+                                                                "120":  {
+                                                                            "raw":  {
+                                                                                        "accuracy":  0.6523809523809524,
+                                                                                        "balanced_accuracy":  0.6382088302992257,
+                                                                                        "macro_f1":  0.6392941176470588,
+                                                                                        "fold_mean_accuracy":  0.6523809523809524,
+                                                                                        "fold_std_accuracy":  0.05148035312009441,
+                                                                                        "folds":  [
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.6190476190476191,
+                                                                                                          "balanced_accuracy":  0.6111111111111112,
+                                                                                                          "macro_f1":  0.6111111111111112
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.6071428571428571,
+                                                                                                          "balanced_accuracy":  0.59375,
+                                                                                                          "macro_f1":  0.5942028985507246
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.6190476190476191,
+                                                                                                          "balanced_accuracy":  0.6040816326530611,
+                                                                                                          "macro_f1":  0.6047058823529412
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.7023809523809523,
+                                                                                                          "balanced_accuracy":  0.6755102040816326,
+                                                                                                          "macro_f1":  0.6782595373065727
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.7142857142857143,
+                                                                                                          "balanced_accuracy":  0.7061224489795919,
+                                                                                                          "macro_f1":  0.7061224489795919
+                                                                                                      }
+                                                                                                  ]
+                                                                                    },
+                                                                            "SG11_2":  {
+                                                                                           "accuracy":  0.6309523809523809,
+                                                                                           "balanced_accuracy":  0.61508683825068,
+                                                                                           "macro_f1":  0.6159541268708225,
+                                                                                           "fold_mean_accuracy":  0.630952380952381,
+                                                                                           "fold_std_accuracy":  0.06992464359804007,
+                                                                                           "folds":  [
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.6428571428571429,
+                                                                                                             "balanced_accuracy":  0.6284722222222222,
+                                                                                                             "macro_f1":  0.6294117647058823
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.5595238095238095,
+                                                                                                             "balanced_accuracy":  0.5486111111111112,
+                                                                                                             "macro_f1":  0.5487149702337738
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.5595238095238095,
+                                                                                                             "balanced_accuracy":  0.5408163265306122,
+                                                                                                             "macro_f1":  0.5407122801832422
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.7142857142857143,
+                                                                                                             "balanced_accuracy":  0.689795918367347,
+                                                                                                             "macro_f1":  0.6932440657334145
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.6785714285714286,
+                                                                                                             "balanced_accuracy":  0.6673469387755102,
+                                                                                                             "macro_f1":  0.6679841897233202
+                                                                                                         }
+                                                                                                     ]
+                                                                                       },
+                                                                            "Butterworth4_causal":  {
+                                                                                                        "accuracy":  0.611904761904762,
+                                                                                                        "balanced_accuracy":  0.5924879681941828,
+                                                                                                        "macro_f1":  0.5927884415205895,
+                                                                                                        "fold_mean_accuracy":  0.611904761904762,
+                                                                                                        "fold_std_accuracy":  0.033248190580402265,
+                                                                                                        "folds":  [
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.6428571428571429,
+                                                                                                                          "balanced_accuracy":  0.6215277777777778,
+                                                                                                                          "macro_f1":  0.6213942307692308
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.5714285714285714,
+                                                                                                                          "balanced_accuracy":  0.5590277777777778,
+                                                                                                                          "macro_f1":  0.5591836734693878
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.5833333333333334,
+                                                                                                                          "balanced_accuracy":  0.573469387755102,
+                                                                                                                          "macro_f1":  0.5731087556265427
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.6428571428571429,
+                                                                                                                          "balanced_accuracy":  0.6081632653061224,
+                                                                                                                          "macro_f1":  0.6050156739811913
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.6190476190476191,
+                                                                                                                          "balanced_accuracy":  0.6,
+                                                                                                                          "macro_f1":  0.6007130124777184
+                                                                                                                      }
+                                                                                                                  ]
+                                                                                                    },
+                                                                            "Dynamic_comp_tau6s":  {
+                                                                                                       "accuracy":  0.6,
+                                                                                                       "balanced_accuracy":  0.5860361302922509,
+                                                                                                       "macro_f1":  0.5864591147786946,
+                                                                                                       "fold_mean_accuracy":  0.6,
+                                                                                                       "fold_std_accuracy":  0.11437248689976623,
+                                                                                                       "folds":  [
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.6428571428571429,
+                                                                                                                         "balanced_accuracy":  0.625,
+                                                                                                                         "macro_f1":  0.625668449197861
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.44047619047619047,
+                                                                                                                         "balanced_accuracy":  0.4305555555555556,
+                                                                                                                         "macro_f1":  0.43071377072819034
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5357142857142857,
+                                                                                                                         "balanced_accuracy":  0.5244897959183673,
+                                                                                                                         "macro_f1":  0.5243211848410048
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.7380952380952381,
+                                                                                                                         "balanced_accuracy":  0.7142857142857142,
+                                                                                                                         "macro_f1":  0.71880706025563
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.6428571428571429,
+                                                                                                                         "balanced_accuracy":  0.636734693877551,
+                                                                                                                         "macro_f1":  0.6354166666666667
+                                                                                                                     }
+                                                                                                                 ]
+                                                                                                   }
+                                                                        },
+                                                                "300":  {
+                                                                            "raw":  {
+                                                                                        "accuracy":  0.6952380952380952,
+                                                                                        "balanced_accuracy":  0.6813838320429657,
+                                                                                        "macro_f1":  0.6831608477333271,
+                                                                                        "fold_mean_accuracy":  0.6952380952380952,
+                                                                                        "fold_std_accuracy":  0.07557414403858988,
+                                                                                        "folds":  [
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.6190476190476191,
+                                                                                                          "balanced_accuracy":  0.6145833333333334,
+                                                                                                          "macro_f1":  0.6135710178263369
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.7023809523809523,
+                                                                                                          "balanced_accuracy":  0.6909722222222223,
+                                                                                                          "macro_f1":  0.6925779534475187
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.6190476190476191,
+                                                                                                          "balanced_accuracy":  0.5877551020408163,
+                                                                                                          "macro_f1":  0.5851851851851853
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.7857142857142857,
+                                                                                                          "balanced_accuracy":  0.7714285714285714,
+                                                                                                          "macro_f1":  0.7754010695187166
+                                                                                                      },
+                                                                                                      {
+                                                                                                          "n_train":  336,
+                                                                                                          "n_test":  84,
+                                                                                                          "accuracy":  0.75,
+                                                                                                          "balanced_accuracy":  0.7408163265306122,
+                                                                                                          "macro_f1":  0.7417654808959157
+                                                                                                      }
+                                                                                                  ]
+                                                                                    },
+                                                                            "SG11_2":  {
+                                                                                           "accuracy":  0.6928571428571428,
+                                                                                           "balanced_accuracy":  0.6808607100509172,
+                                                                                           "macro_f1":  0.6821746807374861,
+                                                                                           "fold_mean_accuracy":  0.6928571428571428,
+                                                                                           "fold_std_accuracy":  0.06910916796999997,
+                                                                                           "folds":  [
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.6071428571428571,
+                                                                                                             "balanced_accuracy":  0.6041666666666667,
+                                                                                                             "macro_f1":  0.6025806451612903
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.7380952380952381,
+                                                                                                             "balanced_accuracy":  0.7291666666666666,
+                                                                                                             "macro_f1":  0.7306122448979592
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.6309523809523809,
+                                                                                                             "balanced_accuracy":  0.5979591836734695,
+                                                                                                             "macro_f1":  0.595086300730835
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.7619047619047619,
+                                                                                                             "balanced_accuracy":  0.7510204081632653,
+                                                                                                             "macro_f1":  0.7529411764705882
+                                                                                                         },
+                                                                                                         {
+                                                                                                             "n_train":  336,
+                                                                                                             "n_test":  84,
+                                                                                                             "accuracy":  0.7261904761904762,
+                                                                                                             "balanced_accuracy":  0.7204081632653061,
+                                                                                                             "macro_f1":  0.7194714679831566
+                                                                                                         }
+                                                                                                     ]
+                                                                                       },
+                                                                            "Butterworth4_causal":  {
+                                                                                                        "accuracy":  0.7023809523809523,
+                                                                                                        "balanced_accuracy":  0.69062565390249,
+                                                                                                        "macro_f1":  0.692029729396789,
+                                                                                                        "fold_mean_accuracy":  0.7023809523809523,
+                                                                                                        "fold_std_accuracy":  0.03035130662852849,
+                                                                                                        "folds":  [
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.6785714285714286,
+                                                                                                                          "balanced_accuracy":  0.6701388888888888,
+                                                                                                                          "macro_f1":  0.6706838971976187
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.6666666666666666,
+                                                                                                                          "balanced_accuracy":  0.6597222222222223,
+                                                                                                                          "macro_f1":  0.6597222222222223
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.7023809523809523,
+                                                                                                                          "balanced_accuracy":  0.6877551020408164,
+                                                                                                                          "macro_f1":  0.6896704595832718
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.7380952380952381,
+                                                                                                                          "balanced_accuracy":  0.7183673469387755,
+                                                                                                                          "macro_f1":  0.7223557692307692
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "n_train":  336,
+                                                                                                                          "n_test":  84,
+                                                                                                                          "accuracy":  0.7261904761904762,
+                                                                                                                          "balanced_accuracy":  0.7163265306122448,
+                                                                                                                          "macro_f1":  0.7171717171717171
+                                                                                                                      }
+                                                                                                                  ]
+                                                                                                    },
+                                                                            "Dynamic_comp_tau6s":  {
+                                                                                                       "accuracy":  0.6428571428571429,
+                                                                                                       "balanced_accuracy":  0.6246076585059636,
+                                                                                                       "macro_f1":  0.625668449197861,
+                                                                                                       "fold_mean_accuracy":  0.6428571428571429,
+                                                                                                       "fold_std_accuracy":  0.08290707307847689,
+                                                                                                       "folds":  [
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5714285714285714,
+                                                                                                                         "balanced_accuracy":  0.5486111111111112,
+                                                                                                                         "macro_f1":  0.5456730769230769
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.6428571428571429,
+                                                                                                                         "balanced_accuracy":  0.6284722222222222,
+                                                                                                                         "macro_f1":  0.6294117647058823
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.5595238095238095,
+                                                                                                                         "balanced_accuracy":  0.536734693877551,
+                                                                                                                         "macro_f1":  0.5357729648991785
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.6785714285714286,
+                                                                                                                         "balanced_accuracy":  0.6591836734693877,
+                                                                                                                         "macro_f1":  0.6612397311426438
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "n_train":  336,
+                                                                                                                         "n_test":  84,
+                                                                                                                         "accuracy":  0.7619047619047619,
+                                                                                                                         "balanced_accuracy":  0.7510204081632653,
+                                                                                                                         "macro_f1":  0.7529411764705882
+                                                                                                                     }
+                                                                                                                 ]
+                                                                                                   }
+                                                                        }
+                                                            },
+                                         "dynamic_compensation":  {
+                                                                      "formula":  "c_hat[n] = y[n] + tau * dy[n]/dt",
+                                                                      "tau_seconds":  6.0,
+                                                                      "tau_source":  "fixed example parameter tau=6 s shown for the first-order sensor model in the course module; not estimated from held-out labels",
+                                                                      "derivative":  "central difference computed using only the evaluated prefix"
+                                                                  },
+                                         "augmentation_lineage":  "source-ID lineage for augmented rows is not available in the local HDF5/labels",
+                                         "runtime_seconds":  16.804,
+                                         "smoke_mode":  false
+                                     }
+                     },
+                     {
+                         "project":  "P4",
+                         "status":  "PASS",
+                         "runtime_seconds":  9.578,
+                         "metrics":  {
+                                         "recording_samples":  3800,
+                                         "channels":  56,
+                                         "cycle_length_samples":  80,
+                                         "complete_cycles":  47,
+                                         "trailing_samples_excluded_from_cycle_analysis":  40,
+                                         "cycle_interval_s":  30,
+                                         "stft":  "Hann 128 samples with 112 overlap applied to the full 3800-sample recording, not to individual 80-sample cycles.",
+                                         "classification_regression":  "not run: only one workbook recording and no vapor/concentration annotations in its only worksheet",
+                                         "mean_onsets_per_channel_cycle":  2.967325227963526,
+                                         "template_correlation":  {
+                                                                      "template":  "SG(9,2)-smoothed first complete 80-sample cycle, per channel",
+                                                                      "normalized_correlation_threshold":  0.8,
+                                                                      "minimum_peak_distance_samples":  40,
+                                                                      "mean_matches_per_channel":  14.482142857142858,
+                                                                      "comparison":  "algorithmic event counts only; no ground-truth onset annotations are available"
+                                                                  },
+                                         "runtime_seconds":  9.578,
+                                         "smoke_mode":  false
+                                     }
+                     },
+                     {
+                         "project":  "P5",
+                         "status":  "PASS",
+                         "runtime_seconds":  18.582,
+                         "metrics":  {
+                                         "recordings":  99,
+                                         "class_counts":  {
+                                                              "1":  9,
+                                                              "2":  9,
+                                                              "3":  9,
+                                                              "4":  9,
+                                                              "5":  9,
+                                                              "6":  9,
+                                                              "7":  9,
+                                                              "8":  9,
+                                                              "9":  9,
+                                                              "10":  9,
+                                                              "11":  9
+                                                          },
+                                         "features":  {
+                                                          "raw_450":  {
+                                                                          "accuracy":  1.0,
+                                                                          "balanced_accuracy":  1.0,
+                                                                          "macro_f1":  1.0,
+                                                                          "fold_mean_accuracy":  1.0,
+                                                                          "fold_std_accuracy":  0.0,
+                                                                          "folds":  [
+                                                                                        {
+                                                                                            "n_train":  79,
+                                                                                            "n_test":  20,
+                                                                                            "accuracy":  1.0,
+                                                                                            "balanced_accuracy":  1.0,
+                                                                                            "macro_f1":  1.0
+                                                                                        },
+                                                                                        {
+                                                                                            "n_train":  79,
+                                                                                            "n_test":  20,
+                                                                                            "accuracy":  1.0,
+                                                                                            "balanced_accuracy":  1.0,
+                                                                                            "macro_f1":  1.0
+                                                                                        },
+                                                                                        {
+                                                                                            "n_train":  79,
+                                                                                            "n_test":  20,
+                                                                                            "accuracy":  1.0,
+                                                                                            "balanced_accuracy":  1.0,
+                                                                                            "macro_f1":  1.0
+                                                                                        },
+                                                                                        {
+                                                                                            "n_train":  79,
+                                                                                            "n_test":  20,
+                                                                                            "accuracy":  1.0,
+                                                                                            "balanced_accuracy":  1.0,
+                                                                                            "macro_f1":  1.0
+                                                                                        },
+                                                                                        {
+                                                                                            "n_train":  80,
+                                                                                            "n_test":  19,
+                                                                                            "accuracy":  1.0,
+                                                                                            "balanced_accuracy":  1.0,
+                                                                                            "macro_f1":  1.0
+                                                                                        }
+                                                                                    ]
+                                                                      },
+                                                          "SG_derivative_per_V":  {
+                                                                                      "accuracy":  1.0,
+                                                                                      "balanced_accuracy":  1.0,
+                                                                                      "macro_f1":  1.0,
+                                                                                      "fold_mean_accuracy":  1.0,
+                                                                                      "fold_std_accuracy":  0.0,
+                                                                                      "folds":  [
+                                                                                                    {
+                                                                                                        "n_train":  79,
+                                                                                                        "n_test":  20,
+                                                                                                        "accuracy":  1.0,
+                                                                                                        "balanced_accuracy":  1.0,
+                                                                                                        "macro_f1":  1.0
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "n_train":  79,
+                                                                                                        "n_test":  20,
+                                                                                                        "accuracy":  1.0,
+                                                                                                        "balanced_accuracy":  1.0,
+                                                                                                        "macro_f1":  1.0
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "n_train":  79,
+                                                                                                        "n_test":  20,
+                                                                                                        "accuracy":  1.0,
+                                                                                                        "balanced_accuracy":  1.0,
+                                                                                                        "macro_f1":  1.0
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "n_train":  79,
+                                                                                                        "n_test":  20,
+                                                                                                        "accuracy":  1.0,
+                                                                                                        "balanced_accuracy":  1.0,
+                                                                                                        "macro_f1":  1.0
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "n_train":  80,
+                                                                                                        "n_test":  19,
+                                                                                                        "accuracy":  1.0,
+                                                                                                        "balanced_accuracy":  1.0,
+                                                                                                        "macro_f1":  1.0
+                                                                                                    }
+                                                                                                ]
+                                                                                  },
+                                                          "SG_smoothed":  {
+                                                                              "accuracy":  1.0,
+                                                                              "balanced_accuracy":  1.0,
+                                                                              "macro_f1":  1.0,
+                                                                              "fold_mean_accuracy":  1.0,
+                                                                              "fold_std_accuracy":  0.0,
+                                                                              "folds":  [
+                                                                                            {
+                                                                                                "n_train":  79,
+                                                                                                "n_test":  20,
+                                                                                                "accuracy":  1.0,
+                                                                                                "balanced_accuracy":  1.0,
+                                                                                                "macro_f1":  1.0
+                                                                                            },
+                                                                                            {
+                                                                                                "n_train":  79,
+                                                                                                "n_test":  20,
+                                                                                                "accuracy":  1.0,
+                                                                                                "balanced_accuracy":  1.0,
+                                                                                                "macro_f1":  1.0
+                                                                                            },
+                                                                                            {
+                                                                                                "n_train":  79,
+                                                                                                "n_test":  20,
+                                                                                                "accuracy":  1.0,
+                                                                                                "balanced_accuracy":  1.0,
+                                                                                                "macro_f1":  1.0
+                                                                                            },
+                                                                                            {
+                                                                                                "n_train":  79,
+                                                                                                "n_test":  20,
+                                                                                                "accuracy":  1.0,
+                                                                                                "balanced_accuracy":  1.0,
+                                                                                                "macro_f1":  1.0
+                                                                                            },
+                                                                                            {
+                                                                                                "n_train":  80,
+                                                                                                "n_test":  19,
+                                                                                                "accuracy":  1.0,
+                                                                                                "balanced_accuracy":  1.0,
+                                                                                                "macro_f1":  1.0
+                                                                                            }
+                                                                                        ]
+                                                                          }
+                                                      },
+                                         "runtime_seconds":  18.582,
+                                         "smoke_mode":  false
+                                     }
+                     },
+                     {
+                         "project":  "P6",
+                         "status":  "PASS",
+                         "runtime_seconds":  63.962,
+                         "metrics":  {
+                                         "recordings_processed":  419,
+                                         "source_recordings_total":  419,
+                                         "recordings_with_any_value_below_minus_1000":  378,
+                                         "fraction_recordings_with_any_value_below_minus_1000":  0.9021479713603818,
+                                         "recordings_with_exact_minus5000":  8,
+                                         "fraction_recordings_with_exact_minus5000":  0.01909307875894988,
+                                         "batch_folder_counts":  {
+                                                                     "jiaozhdf":  210,
+                                                                     "jiaozhun":  209
+                                                                 },
+                                         "filename_class_counts":  {
+                                                                       "bingtong:30ppm":  10,
+                                                                       "bingtong:50ppm":  10,
+                                                                       "yichun:100ppm":  10,
+                                                                       "bingtong:100ppm":  10,
+                                                                       "yichun:30ppm":  10,
+                                                                       "yichun:50ppm":  10,
+                                                                       "yisuanyizhi:100ppm":  10,
+                                                                       "yisuanyizhi:30ppm":  10,
+                                                                       "siqingfunan:100ppm":  10,
+                                                                       "siqingfunan:30ppm":  10,
+                                                                       "siqingfunan:50ppm":  10,
+                                                                       "yibingcun:100ppm":  10,
+                                                                       "yibingcun:30ppm":  10,
+                                                                       "yibingcun:50ppm":  10,
+                                                                       "zhengjiwan:100ppm":  10,
+                                                                       "zhengjiwan:30ppm":  10,
+                                                                       "zhengjiwan:50ppm":  10,
+                                                                       "ben:30ppm":  10,
+                                                                       "ben:50ppm":  10,
+                                                                       "ben:100ppm":  10,
+                                                                       "jiaquan:100ppm":  10,
+                                                                       "jiaquan:30ppm":  10,
+                                                                       "jiaquan:50ppm":  10,
+                                                                       "anqi:100ppm":  10,
+                                                                       "anqi:30ppm":  10,
+                                                                       "anqi:50ppm":  10,
+                                                                       "silvyixi:100ppm":  10,
+                                                                       "silvyixi:30ppm":  10,
+                                                                       "silvyixi:50ppm":  10,
+                                                                       "zhengdingan:30ppm":  10,
+                                                                       "jiaben:100ppm":  10,
+                                                                       "jiaben:30ppm":  10,
+                                                                       "jiaben:50ppm":  10,
+                                                                       "yiquan:100ppm":  10,
+                                                                       "yiquan:30ppm":  10,
+                                                                       "yiquan:50ppm":  10,
+                                                                       "zhengdingan:100ppm":  10,
+                                                                       "zhengdingan:50ppm":  10,
+                                                                       "yisuan:100ppm":  10,
+                                                                       "yisuan:30ppm":  10,
+                                                                       "yisuan:50ppm":  10,
+                                                                       "yisuanyizhi:50ppm":  9
+                                                                   },
+                                         "filename_classes_shared_across_folders":  [
+                                                                                        "anqi:100ppm",
+                                                                                        "anqi:30ppm",
+                                                                                        "anqi:50ppm",
+                                                                                        "ben:100ppm",
+                                                                                        "ben:30ppm",
+                                                                                        "ben:50ppm",
+                                                                                        "bingtong:100ppm",
+                                                                                        "bingtong:30ppm",
+                                                                                        "bingtong:50ppm",
+                                                                                        "jiaben:100ppm",
+                                                                                        "jiaben:30ppm",
+                                                                                        "jiaben:50ppm",
+                                                                                        "jiaquan:100ppm",
+                                                                                        "jiaquan:30ppm",
+                                                                                        "jiaquan:50ppm",
+                                                                                        "silvyixi:100ppm",
+                                                                                        "silvyixi:30ppm",
+                                                                                        "silvyixi:50ppm",
+                                                                                        "siqingfunan:100ppm",
+                                                                                        "siqingfunan:30ppm",
+                                                                                        "siqingfunan:50ppm",
+                                                                                        "yibingcun:100ppm",
+                                                                                        "yibingcun:30ppm",
+                                                                                        "yibingcun:50ppm",
+                                                                                        "yichun:100ppm",
+                                                                                        "yichun:30ppm",
+                                                                                        "yichun:50ppm",
+                                                                                        "yiquan:100ppm",
+                                                                                        "yiquan:30ppm",
+                                                                                        "yiquan:50ppm",
+                                                                                        "yisuan:100ppm",
+                                                                                        "yisuan:30ppm",
+                                                                                        "yisuan:50ppm",
+                                                                                        "yisuanyizhi:100ppm",
+                                                                                        "yisuanyizhi:30ppm",
+                                                                                        "yisuanyizhi:50ppm",
+                                                                                        "zhengdingan:100ppm",
+                                                                                        "zhengdingan:30ppm",
+                                                                                        "zhengdingan:50ppm",
+                                                                                        "zhengjiwan:100ppm",
+                                                                                        "zhengjiwan:30ppm",
+                                                                                        "zhengjiwan:50ppm"
+                                                                                    ],
+                                         "folder_names_are_source_metadata_not_interpreted_as_semantic_batch_labels":  true,
+                                         "sample_hold_fraction_all_channels":  0.14914766672628413,
+                                         "cross_folder_classification":  {
+                                                                             "jiaozhdf_to_jiaozhun":  {
+                                                                                                          "train_recordings":  210,
+                                                                                                          "test_recordings":  209,
+                                                                                                          "shared_joint_classes":  42,
+                                                                                                          "accuracy":  0.028708133971291867,
+                                                                                                          "balanced_accuracy":  0.02857142857142857,
+                                                                                                          "macro_f1":  0.0029660673793326852
+                                                                                                      },
+                                                                             "reference_gas_adaptation":  {
+                                                                                                              "jiaozhdf_to_jiaozhun":  {
+                                                                                                                                           "high_silhouette":  {
+                                                                                                                                                                   "reference_chemical_code":  "jiaben",
+                                                                                                                                                                   "train_reference_records_excluded_from_model":  15,
+                                                                                                                                                                   "held_out_reference_records_excluded_from_evaluation":  15,
+                                                                                                                                                                   "silhouette_on_train_only":  0.41178288624515785,
+                                                                                                                                                                   "offset_estimated_only_from_designated_reference_records":  true,
+                                                                                                                                                                   "before":  {
+                                                                                                                                                                                  "accuracy":  0.03608247422680412,
+                                                                                                                                                                                  "balanced_accuracy":  0.035897435897435895,
+                                                                                                                                                                                  "macro_f1":  0.0101010101010101
+                                                                                                                                                                              },
+                                                                                                                                                                   "after":  {
+                                                                                                                                                                                 "accuracy":  0.06701030927835051,
+                                                                                                                                                                                 "balanced_accuracy":  0.06666666666666667,
+                                                                                                                                                                                 "macro_f1":  0.03845481324061495
+                                                                                                                                                                             }
+                                                                                                                                                               },
+                                                                                                                                           "low_silhouette":  {
+                                                                                                                                                                  "reference_chemical_code":  "yiquan",
+                                                                                                                                                                  "train_reference_records_excluded_from_model":  15,
+                                                                                                                                                                  "held_out_reference_records_excluded_from_evaluation":  15,
+                                                                                                                                                                  "silhouette_on_train_only":  -0.35606840097843967,
+                                                                                                                                                                  "offset_estimated_only_from_designated_reference_records":  true,
+                                                                                                                                                                  "before":  {
+                                                                                                                                                                                 "accuracy":  0.05154639175257732,
+                                                                                                                                                                                 "balanced_accuracy":  0.05128205128205128,
+                                                                                                                                                                                 "macro_f1":  0.0272336359292881
+                                                                                                                                                                             },
+                                                                                                                                                                  "after":  {
+                                                                                                                                                                                "accuracy":  0.041237113402061855,
+                                                                                                                                                                                "balanced_accuracy":  0.041025641025641026,
+                                                                                                                                                                                "macro_f1":  0.02017094017094017
+                                                                                                                                                                            }
+                                                                                                                                                              }
+                                                                                                                                       },
+                                                                                                              "jiaozhun_to_jiaozhdf":  {
+                                                                                                                                           "high_silhouette":  {
+                                                                                                                                                                   "reference_chemical_code":  "yisuanyizhi",
+                                                                                                                                                                   "train_reference_records_excluded_from_model":  14,
+                                                                                                                                                                   "held_out_reference_records_excluded_from_evaluation":  15,
+                                                                                                                                                                   "silhouette_on_train_only":  0.5530043191150372,
+                                                                                                                                                                   "offset_estimated_only_from_designated_reference_records":  true,
+                                                                                                                                                                   "before":  {
+                                                                                                                                                                                  "accuracy":  0.1076923076923077,
+                                                                                                                                                                                  "balanced_accuracy":  0.1076923076923077,
+                                                                                                                                                                                  "macro_f1":  0.05671602654081564
+                                                                                                                                                                              },
+                                                                                                                                                                   "after":  {
+                                                                                                                                                                                 "accuracy":  0.02564102564102564,
+                                                                                                                                                                                 "balanced_accuracy":  0.02564102564102564,
+                                                                                                                                                                                 "macro_f1":  0.001282051282051282
+                                                                                                                                                                             }
+                                                                                                                                                               },
+                                                                                                                                           "low_silhouette":  {
+                                                                                                                                                                  "reference_chemical_code":  "yichun",
+                                                                                                                                                                  "train_reference_records_excluded_from_model":  15,
+                                                                                                                                                                  "held_out_reference_records_excluded_from_evaluation":  15,
+                                                                                                                                                                  "silhouette_on_train_only":  -0.12774896392211488,
+                                                                                                                                                                  "offset_estimated_only_from_designated_reference_records":  true,
+                                                                                                                                                                  "before":  {
+                                                                                                                                                                                 "accuracy":  0.08205128205128205,
+                                                                                                                                                                                 "balanced_accuracy":  0.08205128205128205,
+                                                                                                                                                                                 "macro_f1":  0.0440457869076453
+                                                                                                                                                                             },
+                                                                                                                                                                  "after":  {
+                                                                                                                                                                                "accuracy":  0.08717948717948718,
+                                                                                                                                                                                "balanced_accuracy":  0.08717948717948718,
+                                                                                                                                                                                "macro_f1":  0.045246691437357565
+                                                                                                                                                                            }
+                                                                                                                                                              }
+                                                                                                                                       }
+                                                                                                          },
+                                                                             "jiaozhun_to_jiaozhdf":  {
+                                                                                                          "train_recordings":  209,
+                                                                                                          "test_recordings":  210,
+                                                                                                          "shared_joint_classes":  42,
+                                                                                                          "accuracy":  0.08571428571428572,
+                                                                                                          "balanced_accuracy":  0.08571428571428572,
+                                                                                                          "macro_f1":  0.035683053540196394
+                                                                                                      }
+                                                                         },
+                                         "runtime_seconds":  63.962,
+                                         "smoke_mode":  false
+                                     }
+                     },
+                     {
+                         "project":  "P7",
+                         "status":  "PASS",
+                         "runtime_seconds":  9.406,
+                         "metrics":  {
+                                         "mixtures":  35,
+                                         "split":  "leave-one-concentration-mixture-out; all 1501 within-record samples remain in one mixture group",
+                                         "scaling":  "StandardScaler fit separately inside each leave-one-mixture-out training fold",
+                                         "model":  "multi-output Ridge(alpha=1)",
+                                         "metrics_by_filter":  {
+                                                                   "raw":  {
+                                                                               "NH3_Gas_A":  {
+                                                                                                 "R2":  0.9814237893121974,
+                                                                                                 "RMSE_ppm":  13.664762998583463,
+                                                                                                 "MAE_ppm":  10.543733814003994,
+                                                                                                 "held_out_residual_percentiles_ppm":  [
+                                                                                                                                           -21.76932548088459,
+                                                                                                                                           0.36538788927174437,
+                                                                                                                                           26.275598848535775
+                                                                                                                                       ]
+                                                                                             },
+                                                                               "H2_Gas_B":  {
+                                                                                                "R2":  0.9882305900485172,
+                                                                                                "RMSE_ppm":  10.930220618639128,
+                                                                                                "MAE_ppm":  7.5318685299137185,
+                                                                                                "held_out_residual_percentiles_ppm":  [
+                                                                                                                                          -18.09604843122319,
+                                                                                                                                          0.7662796135653167,
+                                                                                                                                          31.60262125686797
+                                                                                                                                      ]
+                                                                                            }
+                                                                           },
+                                                                   "MA21":  {
+                                                                                "NH3_Gas_A":  {
+                                                                                                  "R2":  0.9860305854232118,
+                                                                                                  "RMSE_ppm":  11.849844266869201,
+                                                                                                  "MAE_ppm":  9.142786507950957,
+                                                                                                  "held_out_residual_percentiles_ppm":  [
+                                                                                                                                            -21.443684887787136,
+                                                                                                                                            -1.4205531535763214,
+                                                                                                                                            20.242214951083973
+                                                                                                                                        ]
+                                                                                              },
+                                                                                "H2_Gas_B":  {
+                                                                                                 "R2":  0.9831817710055936,
+                                                                                                 "RMSE_ppm":  13.065971708261745,
+                                                                                                 "MAE_ppm":  9.205970823398905,
+                                                                                                 "held_out_residual_percentiles_ppm":  [
+                                                                                                                                           -25.621342453178656,
+                                                                                                                                           1.104719855494821,
+                                                                                                                                           26.933779264545766
+                                                                                                                                       ]
+                                                                                             }
+                                                                            },
+                                                                   "SG21_2":  {
+                                                                                  "NH3_Gas_A":  {
+                                                                                                    "R2":  0.98528975105165,
+                                                                                                    "RMSE_ppm":  12.159999327619062,
+                                                                                                    "MAE_ppm":  9.527507314026597,
+                                                                                                    "held_out_residual_percentiles_ppm":  [
+                                                                                                                                              -20.93542864258784,
+                                                                                                                                              2.1889578526207742,
+                                                                                                                                              19.291589512155912
+                                                                                                                                          ]
+                                                                                                },
+                                                                                  "H2_Gas_B":  {
+                                                                                                   "R2":  0.991579510970597,
+                                                                                                   "RMSE_ppm":  9.24528364689389,
+                                                                                                   "MAE_ppm":  6.614446491125428,
+                                                                                                   "held_out_residual_percentiles_ppm":  [
+                                                                                                                                             -18.0079299569462,
+                                                                                                                                             1.836929894675194,
+                                                                                                                                             25.064188699520052
+                                                                                                                                         ]
+                                                                                               }
+                                                                              }
+                                                               },
+                                         "uncertainty":  "2.5/50/97.5th percentiles of held-out mixture residuals; descriptive with 35 mixtures, not a population confidence interval",
+                                         "synthetic_noise_and_drift":  {
+                                                                           "seed":  42,
+                                                                           "noise_sd":  "1% of per-channel training-sample SD",
+                                                                           "drift":  "linear 0-to-5% of per-channel training-sample SD over each held-out record",
+                                                                           "metrics":  {
+                                                                                           "NH3_Gas_A":  {
+                                                                                                             "RMSE_ppm":  16.93802356886861,
+                                                                                                             "MAE_ppm":  14.270044415616475
+                                                                                                         },
+                                                                                           "H2_Gas_B":  {
+                                                                                                            "RMSE_ppm":  31.556143729260675,
+                                                                                                            "MAE_ppm":  28.817937847193324
+                                                                                                        }
+                                                                                       }
+                                                                       },
+                                         "targets":  {
+                                                         "Gas A":  "NH3 ppm",
+                                                         "Gas B":  "H2 ppm"
+                                                     },
+                                         "runtime_seconds":  9.406,
+                                         "smoke_mode":  false
+                                     }
+                     },
+                     {
+                         "project":  "P8",
+                         "status":  "PASS",
+                         "runtime_seconds":  19.966,
+                         "metrics":  {
+                                         "objects":  69,
+                                         "objects_with_complete_four_sensor_set":  69,
+                                         "objects_with_multiple_common_utc_day_sessions":  69,
+                                         "common_object_day_sessions":  856,
+                                         "labeled_object_day_sessions_with_full_modalities":  836,
+                                         "distinct_labeled_object_groups":  69,
+                                         "ambiguous_label_sessions_excluded":  20,
+                                         "label_counts":  {
+                                                              "Ripe":  448,
+                                                              "Rotten":  144,
+                                                              "Intermediate fresh":  88,
+                                                              "Unripe":  81,
+                                                              "Fresh":  75
+                                                          },
+                                         "session_segmentation":  "one UTC calendar day per object and sensor; 4-way joins require a matching date. No timestamps are interpolated or FFTs computed for the irregular sensor streams.",
+                                         "source_matching":  "commodity + object_id + UTC calendar date; feed_id is recorded per sensor, not treated as a cross-sensor key.",
+                                         "label_scope":  "daily modal source label per sensor; session labels are used only when available sensor labels agree; ties and conflicts are excluded.",
+                                         "within_session_adjacent_gap_seconds":  {
+                                                                                     "median":  67.0,
+                                                                                     "p95":  88.0,
+                                                                                     "maximum":  15466.0
+                                                                                 },
+                                         "all_record_adjacent_gap_seconds":  {
+                                                                                 "median":  68.0,
+                                                                                 "p95":  96347.15,
+                                                                                 "maximum":  1225074.0,
+                                                                                 "cross_utc_day_gaps":  3174
+                                                                             },
+                                         "classification":  {
+                                                                "gas_only":  {
+                                                                                 "accuracy":  0.5921052631578947,
+                                                                                 "balanced_accuracy":  0.5155367764951098,
+                                                                                 "macro_f1":  0.5063711121266107,
+                                                                                 "group_mean_accuracy":  0.5926973050716956,
+                                                                                 "group_std_accuracy":  0.24841536546890441
+                                                                             },
+                                                                "NIR_only":  {
+                                                                                 "accuracy":  0.7093301435406698,
+                                                                                 "balanced_accuracy":  0.6125000200416867,
+                                                                                 "macro_f1":  0.6081077296849411,
+                                                                                 "group_mean_accuracy":  0.6732070373275229,
+                                                                                 "group_std_accuracy":  0.23866154391764777
+                                                                             },
+                                                                "fusion":  {
+                                                                               "accuracy":  0.7535885167464115,
+                                                                               "balanced_accuracy":  0.6612564534231201,
+                                                                               "macro_f1":  0.6567770966479718,
+                                                                               "group_mean_accuracy":  0.7605638073626333,
+                                                                               "group_std_accuracy":  0.23107877904096735
+                                                                           }
+                                                            },
+                                         "runtime_seconds":  19.966,
+                                         "smoke_mode":  false
+                                     }
+                     }
+                 ]
+}

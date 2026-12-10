@@ -1,0 +1,9 @@
+﻿dataset_id,folder,files_total,csv_files,txt_files,xlsx_files,hdf5_files,parse_errors,tabular_rows_or_hdf5_shapes,reference_counts_from_readme_not_verified
+beef,Datasets\Dataset for electronic nose from various beef cuts,2,0,0,1,0,0,26652,12
+pork,Datasets\The dataset for pork adulteration from electronic nose system,421,420,0,0,0,0,32400,420
+explosives,Datasets\Mixed explosives dataset,3,0,1,0,1,0,420,420
+polymer,Datasets\Multi-Task Spiking Neural Network for Simultaneous Vapor Recognition and Concentration Estimation,2,0,0,1,0,0,3802,1
+ob,Datasets\Staircase thermal modulation artificial OB dataset,3,0,0,2,0,0,198,99
+calibration,Datasets\Calibration chemicals selection for electronic noses based on Silhouette coefficient,422,0,420,0,0,0,609374,418
+nh3h2,Datasets\NH3H2 Gas mixture dataset for Electronic Nose system,2,1,0,0,0,0,52535,35
+fruit,Datasets\MOS-Based Gas and NIR Spectral Sensors Data for Quality Analysis of Fruits and Vegetables,41,40,0,0,0,0,18174,276
